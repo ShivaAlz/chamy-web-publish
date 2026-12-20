@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chamy – Kleine Geschichten für große Gefühle</title>
+<meta name="description" content="Soziales Lernen mit Ton für Kinder von 4 bis 7: kurze Alltagsgeschichten mit Chamy, einem Chamäleon, das Gefühle durch Farben zeigt.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preload" href="../assets/fonts/quicksand-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css?v=17">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Chamy">
+    <img src="../assets/chamy-main.png" alt="" width="34" height="47">
+    <span>Chamy</span>
+  </a>
+  <nav>
+    <a href="#stories">Geschichten</a>
+    <a href="#how-it-works">So funktioniert's</a>
+    <a href="#parents">Für Eltern &amp; Pädagog:innen</a>
+    <a class="lang" href="../" hreflang="en" lang="en" title="English">EN</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="hero-text">
+      <p class="eyebrow clay-pill">Konzeptdemo · für Kinder von 4–7</p>
+      <h1>Kleine Geschichten<br>für <em>große Gefühle</em></h1>
+      <p class="lead">Chamy ist eine Lernplattform für Kinder von 4 bis 7 Jahren, die vor allem mit Ton arbeitet. In kurzen Alltagsgeschichten üben Kinder soziale Momente wie Warten, Teilen und Mitspielen, und das Chamäleon Chamy zeigt jedes Gefühl mit einer neuen Farbe.</p>
+      <a class="clay-btn primary" href="#stories">Geschichten ansehen</a>
+    </div>
+
+    <div class="hero-stage">
+      <div class="chamy-wrap" id="chamyWrap">
+        <div class="chamy-tilt" id="chamyTilt"><img id="chamyImg" src="../assets/chamy-calm.png" alt="Chamy, das Chamäleon" width="474" height="700">
+          <div class="eyes" id="eyes" aria-hidden="true"><img class="pupil" id="pupilL" alt=""><img class="pupil" id="pupilR" alt=""></div>
+        </div>
+        <div class="ground-shadow"></div>
+      </div>
+      <p class="mood-label" id="moodLabel" aria-live="polite">Chamy ist ruhig.</p>
+      <div class="dots" role="group" aria-label="Gefühl auswählen">
+        <button class="dot" data-mood="calm"  style="--c:#9CCB5B" aria-label="Ruhig"      aria-pressed="true"></button>
+        <button class="dot" data-mood="happy" style="--c:#FFC928" aria-label="Fröhlich"   aria-pressed="false"></button>
+        <button class="dot" data-mood="shy"   style="--c:#6DC3E3" aria-label="Schüchtern" aria-pressed="false"></button>
+        <button class="dot" data-mood="kind"  style="--c:#F5998C" aria-label="Freundlich" aria-pressed="false"></button>
+        <button class="dot" data-mood="angry" style="--c:#F2793F" aria-label="Ärgerlich"  aria-pressed="false"></button>
+        <button class="dot" data-mood="sad"   style="--c:#3F82B8" aria-label="Traurig"    aria-pressed="false"></button>
+      </div>
+      <p class="hint">Tippe auf einen Kreis, um Chamys Gefühl zu ändern.</p>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="demo" id="demo">
+    <h2>Das Konzept-Video ansehen</h2>
+    <p class="section-lead">Ein kurzer Einblick, wie Chamy funktioniert.</p>
+    <div class="clay demo-frame">
+      <!-- YouTube-ID unten bei data-youtube eintragen. Erst nach Klick wird YouTube (nocookie) geladen. -->
+      <div class="demo-player" id="demoPlayer" data-youtube="26fK36tevWI">
+        <img src="../assets/videos/demo-poster.jpg" alt="Chamy Bushaltestelle, Videovorschau" width="1280" height="714">
+        <button class="play" id="demoPlay" aria-label="Video abspielen"><span></span></button>
+        <p class="demo-soon" id="demoSoon">Video bald verfügbar</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZIEL -->
+  <section class="goal" id="goal">
+    <h2>Unser Ziel</h2>
+    <p class="goal-text">Kindern von 4 bis 7 Jahren helfen, alltägliche soziale Situationen zu verstehen, Gefühle zu erkennen und die Worte zu finden, um mitzumachen: ruhig, sicher und bildschirmarm.</p>
+    <p class="goal-note">Chamy ist ein freundlicher Helfer und ersetzt nie Menschen. Jede Geschichte ist ein warmer erster Schritt zu echten Gesprächen mit Familie, Pädagog:innen und Freund:innen.</p>
+    <h3 class="sub">Warum es Chamy braucht</h3>
+    <ul class="mini">
+      <li><span class="tile sm" style="--c:#6DC3E3" aria-hidden="true">🤝</span><h3>Soziales Verstehen wird gelernt</h3><p>Manche Kinder brauchen zusätzliche Unterstützung, um soziale Signale zu bemerken.</p></li>
+      <li><span class="tile sm" style="--c:#F5998C" aria-hidden="true">💬</span><h3>Integration braucht praktische Sprache</h3><p>Mehrsprachige Kinder brauchen Sätze zum Mitmachen, nicht nur Wörter.</p></li>
+      <li><span class="tile sm" style="--c:#9CCB5B" aria-hidden="true">🌿</span><h3>Ruhe statt Reizüberflutung</h3><p>Chamy setzt auf Ton, kurze Szenen und sanfte Animation.</p></li>
+    </ul>
+  </section>
+
+  <!-- WARUM -->
+  <section class="why">
+    <div class="peek-wrap">
+    <img class="peek" src="../assets/chamy-shy.png" alt="" width="148" height="170">
+    <div class="clay card wide">
+      <p class="big-number">~60&nbsp;%</p>
+      <p>der 3- bis 5-Jährigen in Wiener Kindergärten haben eine andere Erstsprache als Deutsch.</p>
+      <p class="source">Quelle: Statistik Austria, Monitoring 2025/26 (Wert für Wien: Schätzung der Stadt).</p>
+    </div>
+    </div>
+  </section>
+
+  <!-- SOZIALE REGELN -->
+  <section class="rules-sec" id="social-rules">
+    <h2>Soziale Alltagsregeln, sichtbar gemacht</h2>
+    <p class="section-lead">Die meisten dieser Regeln werden nie laut erklärt. Chamy übt sie in kurzen Alltagsgeschichten.</p>
+    <ul class="rules">
+      <li class="clay rule" style="--c:#9CCB5B"><span class="tile sm" aria-hidden="true">⏳</span><div><h3>Warten, bis man dran ist</h3><p>An Türen, in Schlangen, in Spielen.</p></div></li>
+      <li class="clay rule" style="--c:#FFC928"><span class="tile sm" aria-hidden="true">🚪</span><div><h3>Platz machen</h3><p>Andere zuerst vorbeilassen oder aussteigen lassen: in Türen, auf Treppen, beim Aussteigen aus dem Bus.</p></div></li>
+      <li class="clay rule" style="--c:#F5998C"><span class="tile sm" aria-hidden="true">🤝</span><div><h3>Merken, was andere brauchen</h3><p>Manche Sitze und Plätze sind für Menschen freigehalten, die sie brauchen. Deshalb lassen wir sie frei.</p></div></li>
+      <li class="clay rule" style="--c:#6DC3E3"><span class="tile sm" aria-hidden="true">🔇</span><div><h3>Leise sprechen</h3><p>Gemeinsame Räume respektieren.</p></div></li>
+      <li class="clay rule" style="--c:#F2793F"><span class="tile sm" aria-hidden="true">🎲</span><div><h3>Fragen, ob man mitmachen darf</h3><p>&bdquo;Was für ein tolles Spiel! Darf ich mitspielen?&ldquo;</p><p class="de">Oder kurz: &bdquo;Kann ich mitspielen?&ldquo;</p></div></li>
+      <li class="clay rule" style="--c:#3F82B8"><span class="tile sm" aria-hidden="true">💬</span><div><h3>Sich entschuldigen und es wieder gut machen</h3><p>Eine einfache Entschuldigung, dann noch einmal versuchen.</p></div></li>
+    </ul>
+  </section>
+
+  <!-- SO GEHT'S -->
+  <section class="how" id="how-it-works">
+    <h2>So funktioniert's</h2>
+    <ol class="steps">
+      <li class="clay card"><span class="num" style="--c:#9CCB5B">1</span><img class="step-chamy" src="../assets/chamy-calm.png" alt="" height="110"><h3>Hinschauen</h3><p>Chamy erlebt eine Situation aus dem Alltag. Eine ruhige Stimme erzählt.</p></li>
+      <li class="clay card"><span class="num" style="--c:#6DC3E3">2</span><img class="step-chamy" src="../assets/chamy-shy.png" alt="" height="110"><h3>Nachdenken</h3><p>Was brauchen die anderen gerade? Was könnte Chamy tun?</p></li>
+      <li class="clay card"><span class="num" style="--c:#FFC928">3</span><img class="step-chamy" src="../assets/chamy-happy.png" alt="" height="110"><h3>Entscheiden</h3><p>Das Kind wählt. Chamy wechselt die Farbe und zeigt, wie es sich fühlt.</p></li>
+      <li class="clay card"><span class="num" style="--c:#F5998C">4</span><img class="step-chamy" src="../assets/chamy-kind.png" alt="" height="110"><h3>Lernen</h3><p>Eine kurze Erklärung, dann darf man es noch einmal anders versuchen.</p></li>
+    </ol>
+  </section>
+
+  <!-- ANSATZ -->
+  <section class="approach-sec" id="approach">
+    <h2>Unser Ansatz</h2>
+    <ul class="mini">
+      <li><span class="tile sm" style="--c:#9CCB5B" aria-hidden="true">🔊</span><h3>Zuerst der Ton</h3><p>In Szenen von 2 bis 3 Minuten erzählt, Lesen ist nicht nötig.</p></li>
+      <li><span class="tile sm" style="--c:#FFC928" aria-hidden="true">💛</span><h3>Gefühle als Brücke</h3><p>Chamys Farbe verbindet ein Gefühl mit Worten. Fehler werden korrigiert, nie beschämt.</p></li>
+      <li><span class="tile sm" style="--c:#6DC3E3" aria-hidden="true">🔒</span><h3>Datenschutz von Anfang an</h3><p>Offline-first gedacht: keine Werbung, kein Analyse-Tracking, keine gespeicherten Audiodaten oder persönlichen Daten.</p></li>
+    </ul>
+  </section>
+
+  <!-- GESCHICHTEN (PLATZHALTER) -->
+  <section class="stories" id="stories">
+    <h2>Geschichten</h2>
+    <p class="section-lead">Die ersten Geschichten entstehen gerade. Hier siehst du, was kommt.</p>
+    <div class="peek-wrap stories-wrap">
+    <img class="peek" src="../assets/chamy-happy.png" alt="" width="148" height="170">
+    <div class="story-grid">
+
+      <article class="clay story placeholder" style="--c:#F5C26B">
+        <div class="cover cover-img" style="background-image:url('../assets/bus-open.jpg')"></div>
+        <div class="body">
+          <h3>Bushaltestelle</h3>
+          <p>Warten und der Reihe nach einsteigen.</p>
+          <span class="soon">Bald verfügbar</span>
+        </div>
+      </article>
+
+      <article class="clay story placeholder" style="--c:#9CCB5B">
+        <div class="cover"><span class="ico" aria-hidden="true">🎠</span></div>
+        <div class="body">
+          <h3>Spielplatz</h3>
+          <p>Mitspielen fragen und Spielzeug teilen.</p>
+          <span class="soon">Bald verfügbar</span>
+        </div>
+      </article>
+
+      <article class="clay story placeholder" style="--c:#6DC3E3">
+        <div class="cover"><span class="ico" aria-hidden="true">✏️</span></div>
+        <div class="body">
+          <h3>Klassenzimmer</h3>
+          <p>Sich melden und zuhören, wenn andere sprechen.</p>
+          <span class="soon">Bald verfügbar</span>
+        </div>
+      </article>
+
+      <article class="clay story placeholder" style="--c:#C9A6E8">
+        <div class="cover"><span class="ico" aria-hidden="true">🏠</span></div>
+        <div class="body">
+          <h3>Zuhause &amp; Nachmittagsbetreuung</h3>
+          <p>Begrüßen und sich einfach entschuldigen, um es wieder gut zu machen.</p>
+          <span class="soon">Bald verfügbar</span>
+        </div>
+      </article>
+
+    </div>
+    </div>
+  </section>
+
+  <!-- ELTERN -->
+  <section class="parents" id="parents">
+    <div class="peek-wrap">
+    <img class="peek" src="../assets/chamy-kind.png" alt="" width="148" height="170">
+    <div class="clay card wide">
+      <h2>Für Eltern &amp; Pädagog:innen</h2>
+      <ul>
+        <li>Zum Teilen gemacht: gemeinsam ansehen, darüber sprechen und dann mit echten Freund:innen und der Familie ausprobieren.</li>
+        <li>Es gibt kein Falsch: Jede Entscheidung zeigt etwas, und man darf es noch einmal versuchen.</li>
+      </ul>
+      <p class="note">Chamy befindet sich in Entwicklung. Wir suchen Kinderpsycholog:innen und Logopäd:innen, die unser Konzept vor den geplanten Pilotprojekten in Österreich prüfen, sowie Pädagog:innen und Eltern, die die ersten Geschichten mit Kindern ausprobieren möchten. Wir freuen uns über Ihre Nachricht.</p>
+      <p class="cta"><a class="clay-btn primary" href="mailto:alemzadeh.shiva@gmail.com?subject=Chamy%20Beratung">Beratung anfragen</a></p>
+    </div>
+    </div>
+  </section>
+
+</main>
+
+
+<footer>
+  <img src="../assets/chamy-happy.png" alt="" width="40" height="59">
+  <p>Chamy · Konzeptdemo · Alle Inhalte in Entwicklung · <a href="impressum.html">Impressum</a></p>
+</footer>
+
+<div class="cord" id="cord" aria-hidden="true"><i class="cord-line" id="cordLine"></i><button class="cord-bead" id="cordBead" tabindex="-1" title="Nächster Abschnitt"></button></div>
+
+<script src="../js/app.js?v=17"></script>
+</body>
+</html>
