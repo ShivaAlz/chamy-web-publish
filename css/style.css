@@ -235,13 +235,20 @@ a{color:inherit}
 
 /* ---------- Scroll-Schnur (wie bei einem Rollo) ---------- */
 .cord{position:fixed;top:0;right:clamp(10px,2vw,26px);z-index:30;width:20px;height:0;pointer-events:none;transform-origin:top center}
-.cord-line{pointer-events:auto;cursor:pointer;position:absolute;left:50%;top:0;bottom:8px;width:2px;margin-left:-7px;border-left:6px solid transparent;border-right:6px solid transparent;box-sizing:content-box;background:#1F2A44;background-clip:padding-box;opacity:1;transition:background .6s}
+.cord-line{pointer-events:auto;cursor:pointer;position:absolute;left:50%;top:0;bottom:8px;width:4px;margin-left:-8px;border-left:6px solid transparent;border-right:6px solid transparent;box-sizing:content-box;background:repeating-linear-gradient(160deg,#141C30 0 2px,#4B5877 2px 3.5px,#141C30 3.5px 5px);background-clip:padding-box;border-radius:2px;box-shadow:inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.35);opacity:1;transition:background .6s}
 .cord-bead{
-  position:absolute;left:0;bottom:-12px;width:20px;height:26px;border:0;padding:0;border-radius:46% 46% 50% 50%;cursor:pointer;pointer-events:auto;
+  position:absolute;left:50%;bottom:-6px;width:16px;height:20px;margin-left:-8px;border:0;padding:0;border-radius:42% 42% 50% 50%;cursor:pointer;pointer-events:auto;
   background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--mood) 65%,white),var(--mood) 65%);transition:background .6s;
-  box-shadow:3px 5px 8px rgba(80,60,30,.3),-2px -2px 5px rgba(255,255,255,.8),inset -2px -3px 5px rgba(0,0,0,.14)
+  box-shadow:2px 4px 6px rgba(80,60,30,.28),-1px -1px 3px rgba(255,255,255,.8),inset -2px -2px 4px rgba(0,0,0,.14)
 }
-@media (prefers-reduced-motion:no-preference){.cord{animation:sway 5s ease-in-out infinite}}
+/* Ring (Hals) oben und Fransen (Quaste) unten */
+.cord-bead::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:6px;margin-left:-5px;border-radius:3px;background:color-mix(in srgb,var(--mood) 70%,#1F2A44);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.cord-bead::after{content:"";position:absolute;left:2px;top:62%;width:12px;height:30px;transform-origin:top center;
+  background:repeating-linear-gradient(90deg,var(--mood) 0 2px,transparent 2px 3.33px);
+  -webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent);
+  clip-path:polygon(0 0,100% 0,94% 100%,6% 100%);transition:background .6s}
+@media (prefers-reduced-motion:no-preference){.cord{animation:sway 5s ease-in-out infinite}.cord-bead::after{animation:fringe 3.4s ease-in-out infinite}}
+@keyframes fringe{0%,100%{transform:skewX(3deg)}50%{transform:skewX(-3deg)}}
 @keyframes sway{0%,100%{transform:rotate(.8deg)}50%{transform:rotate(-.8deg)}}
 @media (max-width:540px){.cord{right:6px}}
 
