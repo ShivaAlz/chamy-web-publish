@@ -26,7 +26,7 @@ main,footer{position:relative;z-index:1}
 .wave{position:fixed;inset:0;z-index:0;pointer-events:none;clip-path:circle(0 at 50% 50%)}
 img{max-width:100%;display:block}
 h1,h2{font-family:var(--font-head);line-height:1.12;margin:0}
-h2{font-size:clamp(28px,4vw,40px);text-align:center;margin-bottom:12px}
+h2{font-family:var(--font-ui);font-weight:700;letter-spacing:-.01em;font-size:clamp(28px,4vw,40px);text-align:center;margin-bottom:12px}
 h3{margin:0 0 6px;font-size:20px;font-weight:700}
 p{margin:0 0 .8em}
 a{color:inherit}
@@ -138,7 +138,7 @@ a{color:inherit}
 
 /* ---------- Ziel ---------- */
 .goal{padding:60px clamp(20px,6vw,90px) 0;text-align:center}
-.goal-text{max-width:30em;margin:8px auto 0;font-family:var(--font-head);font-weight:600;font-size:clamp(22px,3vw,30px);line-height:1.35;color:var(--ink)}
+.goal-text{max-width:30em;margin:8px auto 0;font-family:var(--font-ui);font-weight:600;font-size:clamp(22px,3vw,30px);line-height:1.35;color:var(--ink)}
 
 .goal-note{max-width:34em;margin:16px auto 0;font-size:18px;color:var(--ink-soft)}
 
