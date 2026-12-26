@@ -27,6 +27,8 @@
       var y = 34 - Math.floor(Math.abs(200 - x) / 14);
       return '<g class="s3-flag" style="transform-origin:' + (x + 12) + 'px ' + y + 'px"><path d="M' + x + ' ' + y + 'l24 0l-12 22Z" fill="' + ['#FFC928', '#F5998C', '#9CCB5B', '#C9A6E8'][i % 4] + '"/></g>';
     }).join('');
+    // the garland goes on past the picture, for screens that are wider than it
+    flags += [-400, 400].map(function (dx) { return '<g transform="translate(' + dx + ' 0)">' + flags + '</g>'; }).join('');
     var candles = [0, 1, 2, 3, 4].map(function (i) {
       var x = candleX(i);
       return '<g class="s3-candle" style="transform-origin:' + x + 'px 168px"><circle class="s3-glow" cx="' + x + '" cy="142" r="13" fill="#FFC928" opacity="0"/>' +
@@ -34,7 +36,7 @@
         '<g class="s3-flame" style="transform-origin:' + x + 'px 149px"><path d="M' + x + ' 134q7 10 0 15q-7 -5 0 -15" fill="#FFC928"/><path d="M' + x + ' 141q3.5 5 0 8q-3.5 -3 0 -8" fill="#F2793F"/></g></g>';
     }).join('');
     var eye = window.ChamyEye;
-    return '<rect width="400" height="260" fill="#fbefd9"/><rect y="215" width="400" height="45" fill="#e8d3b4"/>' + flags +
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags +
       '<ellipse class="s3-shadow" cx="92" cy="220" rx="52" ry="7" fill="#000" opacity=".12"/>' +
       '<g class="s3-move"><g transform="translate(20 62) scale(.46)"><g class="s3-react" style="transform-origin:160px 340px"><g class="s3-breathe" style="transform-origin:160px 340px">' +
       '<image href="' + BASE + 'assets/story/chamy-calm.webp" width="300" height="350"/>' +

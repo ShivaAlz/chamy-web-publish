@@ -69,6 +69,11 @@
       '<path d="M-2 13Q0 15.5 2.5 13" stroke="#c98a68" stroke-width="2" fill="none" stroke-linecap="round"/>' +
       '<g class="m-talk" style="transform-origin:0px 19px">' + mouth +
       (mood ? '' : '<path class="m-frown" style="display:none" d="M-8 26Q0 17 8 26" stroke="#a6402f" stroke-width="3" fill="none" stroke-linecap="round"/>') + '</g>' +
+      (mood ? '' : '<g class="m-blow" style="display:none">' +
+        '<circle cx="-23" cy="16" r="10" fill="#f9b9a4" opacity=".85"/><circle cx="23" cy="16" r="10" fill="#f9b9a4" opacity=".85"/>' +
+        '<ellipse cx="-3" cy="22" rx="5.5" ry="6.5" fill="#7d2b20" stroke="#d9695a" stroke-width="3.2"/>' +
+        '<g class="m-gust" stroke="#8fc9e8" stroke-width="2.6" fill="none" stroke-linecap="round">' +
+        '<path d="M-14 18q-9 -5 -18 -1"/><path d="M-15 24q-11 1 -21 6"/><path d="M-13 30q-7 6 -15 13"/></g></g>') +
       (mood ? '' : '<g class="m-sad" style="display:none"><path d="M-22 -9L-9 -14M22 -9L9 -14" stroke="#5a3b22" stroke-width="2.6" stroke-linecap="round"/><path d="M21 10q7 11 0 14q-7 -3 0 -14" fill="#6DC3E3"/></g>') +
       // fringe
       '<path d="M-37 1C-43 -30 -22 -44 2 -43C28 -42 43 -26 37 1C31 -6 26 -13 22 -21C12 -12 -8 -8 -24 -15C-27 -8 -31 -3 -37 1Z" fill="' + HAIR + '" ' + O + '/>' +
@@ -106,8 +111,12 @@
       return {
         move: move,
         face: function (mood) {
-          show('.m-open', mood !== 'dream'); show('.m-shut', mood === 'dream');
-          show('.m-grin', mood === 'happy'); show('.m-smile', mood !== 'happy' && mood !== 'sad');
+          show('.m-open', mood !== 'dream' && mood !== 'blow'); show('.m-shut', mood === 'dream' || mood === 'blow');
+          show('.m-grin', mood === 'happy'); show('.m-smile', mood !== 'happy' && mood !== 'sad' && mood !== 'blow');
+          if ($('.m-blow')) {
+            show('.m-blow', mood === 'blow');
+            if (mood === 'blow') anim($('.m-gust'), [{ transform: 'translate(6px,0px)', opacity: 0 }, { transform: 'translate(-8px,1px)', opacity: 1 }, { transform: 'translate(-28px,4px)', opacity: 0 }], { duration: 420, iterations: 3 });
+          }
           if ($('.m-sad')) { show('.m-sad', mood === 'sad'); show('.m-frown', mood === 'sad'); }
         },
         raise: raise,
@@ -131,6 +140,8 @@
     var flags = '<path d="M0 14Q200 54 400 14" stroke="#5a3b22" stroke-width="2" fill="none"/>' + [28, 78, 128, 178, 228, 278, 328, 378].map(function (x, i) {
       return '<g class="s2-flag" style="transform-origin:' + (x + 12) + 'px ' + (34 - Math.floor(Math.abs(200 - x) / 14)) + 'px"><path d="M' + x + ' ' + (34 - Math.floor(Math.abs(200 - x) / 14)) + 'l24 0l-12 22Z" fill="' + ['#FFC928', '#F5998C', '#9CCB5B', '#C9A6E8'][i % 4] + '"/></g>';
     }).join('');
+    // the garland goes on past the picture, for screens that are wider than it
+    flags += [-400, 400].map(function (dx) { return '<g transform="translate(' + dx + ' 0)">' + flags + '</g>'; }).join('');
     var balloons = BALLOONS.map(function (b) {
       var x = b[0], y = b[1], r = b[2];
       return '<g class="s2-away"><g class="s2-bob"><path d="M' + x + ' ' + (y + r * 1.2) + 'q-8 24 0 46" stroke="#a88f6a" fill="none"/>' +
@@ -139,7 +150,7 @@
         '<ellipse cx="' + (x - r * .38) + '" cy="' + (y - r * .5) + '" rx="' + r * .18 + '" ry="' + r * .3 + '" fill="#fff" opacity=".55"/></g></g>';
     }).join('');
     var eye = window.ChamyEye;
-    return '<rect width="400" height="260" fill="#fbefd9"/><rect y="215" width="400" height="45" fill="#e8d3b4"/>' + flags + balloons +
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags + balloons +
       '<ellipse class="s2-shadow" cx="182" cy="220" rx="50" ry="7" fill="#000" opacity=".12" style="transform-origin:182px 220px"/>' +
       '<g class="s2-move"><g transform="translate(112 62) scale(.46)"><g class="s2-react" style="transform-origin:160px 340px;cursor:pointer"><g class="s2-breathe" style="transform-origin:160px 340px">' +
       '<image href="' + BASE + 'assets/story/chamy-calm.webp" width="300" height="350"/>' +

@@ -28,12 +28,14 @@
       var y = 34 - Math.floor(Math.abs(200 - x) / 14);
       return '<path d="M' + x + ' ' + y + 'l24 0l-12 22Z" fill="' + ['#FFC928', '#F5998C', '#9CCB5B', '#C9A6E8'][i % 4] + '" opacity=".45"/>';
     }).join('');
+    // the garland goes on past the picture, for screens that are wider than it
+    flags += [-400, 400].map(function (dx) { return '<g transform="translate(' + dx + ' 0)">' + flags + '</g>'; }).join('');
     var bubbles = THINGS.map(function (t, i) {
       return '<g transform="translate(' + BUBBLE_X[i] + ' 56)"><g class="s6-bubble" style="cursor:pointer;opacity:0"><g class="s6-float">' +
         '<circle class="s6-ring" r="29" fill="#fff" stroke="#1f2a44" stroke-width="2"/>' + t + '</g></g></g>';
     }).join('');
     var eye = window.ChamyEye;
-    return '<rect width="400" height="260" fill="#fbefd9"/><rect y="215" width="400" height="45" fill="#e8d3b4"/>' + flags +
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags +
       '<ellipse cx="200" cy="232" rx="185" ry="22" fill="#e3b7a0" opacity=".55"/>' +
       '<ellipse cx="96" cy="220" rx="52" ry="7" fill="#000" opacity=".12"/>' +
       '<g class="s6-move"><g transform="translate(24 62) scale(.46)"><g class="s6-react" style="transform-origin:160px 340px;transition:transform .6s ' + SPRING + '"><g class="s6-breathe" style="transform-origin:160px 340px">' +

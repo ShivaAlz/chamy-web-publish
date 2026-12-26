@@ -32,6 +32,8 @@
       var y = 34 - Math.floor(Math.abs(200 - x) / 14);
       return '<path d="M' + x + ' ' + y + 'l24 0l-12 22Z" fill="' + ['#FFC928', '#F5998C', '#9CCB5B', '#C9A6E8'][i % 4] + '"/>';
     }).join('');
+    // the garland goes on past the picture, for screens that are wider than it
+    flags += [-400, 400].map(function (dx) { return '<g transform="translate(' + dx + ' 0)">' + flags + '</g>'; }).join('');
     var candles = [0, 1, 2, 3, 4].map(function (i) {
       var x = candleX(i);
       return '<g><rect x="' + (x - 2.5) + '" y="150" width="5" height="18" rx="1.5" fill="#6DC3E3"/>' +
@@ -45,8 +47,8 @@
     var masks = '<defs>' + soft('s5-white', '#fff') + soft('s5-black', '#000') +
       mask('s5-in', '<circle class="s5-wipe" cx="170" cy="250" r="0" fill="url(#s5-white)"/>') +
       mask('s5-out', '<rect x="-40" y="-40" width="380" height="430" fill="#fff"/><circle class="s5-wipe" cx="170" cy="250" r="0" fill="url(#s5-black)"/>') + '</defs>';
-    return '<rect width="400" height="260" fill="#fbefd9"/><g class="s5-cam" style="transform-origin:0 0;transition:transform 1.3s cubic-bezier(.4,0,.2,1)">' +
-      '<rect y="215" width="400" height="45" fill="#e8d3b4"/>' + flags +
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><g class="s5-cam" style="transform-origin:0 0;transition:transform 1.3s cubic-bezier(.4,0,.2,1)">' +
+      '<rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags +
       '<ellipse cx="96" cy="220" rx="52" ry="7" fill="#000" opacity=".12"/>' +
       '<g class="s5-move"><g transform="translate(24 62) scale(.46)"><g class="s5-react" style="transform-origin:160px 340px;transition:transform .5s ' + SPRING + '"><g class="s5-breathe" style="transform-origin:160px 340px">' +
       masks + '<g mask="url(#s5-out)"><image href="' + BASE + 'assets/story/chamy-calm.webp" width="300" height="350"/>' +
@@ -197,7 +199,7 @@
         sfx.calm();
       },
       milaBlows: async function () {
-        mila.lean(-14);
+        mila.lean(-14); mila.face('blow');
         await wait(550);
         if (!alive()) return;
         sfx.whoosh(); wind();

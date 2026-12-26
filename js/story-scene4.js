@@ -36,6 +36,8 @@
       var y = 34 - Math.floor(Math.abs(200 - x) / 14);
       return '<path d="M' + x + ' ' + y + 'l24 0l-12 22Z" fill="' + ['#FFC928', '#F5998C', '#9CCB5B', '#C9A6E8'][i % 4] + '"/>';
     }).join('');
+    // the garland goes on past the picture, for screens that are wider than it
+    flags += [-400, 400].map(function (dx) { return '<g transform="translate(' + dx + ' 0)">' + flags + '</g>'; }).join('');
     var candles = [0, 1, 2, 3, 4].map(function (i) {
       var x = candleX(i);
       return '<g><rect x="' + (x - 2.5) + '" y="150" width="5" height="18" rx="1.5" fill="#6DC3E3"/>' +
@@ -49,8 +51,8 @@
     var masks = '<defs>' + soft('s4-white', '#fff') + soft('s4-black', '#000') +
       mask('s4-in', '<circle class="s4-wipe" cx="170" cy="250" r="0" fill="url(#s4-white)"/>') +
       mask('s4-out', '<rect x="-40" y="-40" width="380" height="430" fill="#fff"/><circle class="s4-wipe" cx="170" cy="250" r="0" fill="url(#s4-black)"/>') + '</defs>';
-    return '<rect width="400" height="260" fill="#fbefd9"/><g class="s4-cam" style="transform-origin:0 0;transition:transform 1.3s cubic-bezier(.4,0,.2,1)">' +
-      '<rect y="215" width="400" height="45" fill="#e8d3b4"/>' + flags +
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><g class="s4-cam" style="transform-origin:0 0;transition:transform 1.3s cubic-bezier(.4,0,.2,1)">' +
+      '<rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags +
       '<ellipse cx="96" cy="220" rx="52" ry="7" fill="#000" opacity=".12"/>' +
       '<g class="s4-move"><g transform="translate(24 62) scale(.46)"><g class="s4-react" style="transform-origin:160px 340px;transition:transform .7s ' + SPRING + '"><g class="s4-breathe" style="transform-origin:160px 340px">' +
       masks + '<g mask="url(#s4-out)"><image href="' + BASE + 'assets/story/chamy-calm.webp" width="300" height="350"/>' +
@@ -271,8 +273,11 @@
         mila.face('dream'); mila.lean(-14); mila.raise(-48, 48);
         await wait(700);
         if (!alive()) return;
-        sfx.whoosh(); flames(false);
-        await wait(500);
+        mila.face('blow'); sfx.whoosh();
+        await wait(250);
+        flames(false);
+        await wait(650);
+        if (!alive()) return;
         smoke(); star(true); sfx.happy();
         mila.face('happy'); mila.lean(0); mila.raise(120, -120);
         anim($('.s4-wish'), [{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 600 });

@@ -24,3 +24,26 @@
 @keyframes st-breath{0%{transform:scale(1.5)}100%{transform:scale(.6)}}
 /* the child plays on the picture; these stay reachable with the keyboard */
 .st-sr:not(:focus-visible){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+/* phones: the story takes the whole screen */
+.st-turn{display:none}
+@media (orientation:portrait) and (max-width:700px){
+.st-overlay{padding:0;background:#fbefd9;overflow:hidden}
+.st-box{position:relative;width:100%;height:100%;height:100dvh;margin:0;border-radius:0;padding:0;background:#fbefd9;box-shadow:none}
+.st-stage{position:absolute;top:0;left:0;width:100%;height:100%;max-height:none;border-radius:0}
+.st-bar{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;margin:0;z-index:2}
+.st-caption{position:absolute;left:0;right:0;bottom:110px;margin:0;pointer-events:none}
+.st-actions{position:absolute;left:0;right:0;bottom:100px;min-height:0;pointer-events:none}
+.st-actions button{pointer-events:auto}
+.st-turn{display:block;position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:46px;pointer-events:none}
+.st-turn span{display:inline-block;animation:st-turn 2.4s ease-in-out infinite}
+}
+@media (orientation:landscape) and (max-height:600px){
+.st-overlay{padding:0;background:#fbefd9;overflow:hidden}
+.st-box{position:relative;width:100%;height:100%;height:100dvh;margin:0;border-radius:0;padding:0;background:#fbefd9;box-shadow:none}
+.st-stage{height:100%;max-height:none;border-radius:0;aspect-ratio:auto}
+.st-bar{position:absolute;top:8px;right:max(8px,env(safe-area-inset-right));margin:0;z-index:2}
+.st-caption{position:absolute;width:1px;height:1px;min-height:0;margin:0;overflow:hidden;clip-path:inset(50%)}
+.st-actions{position:absolute;left:0;right:0;bottom:8px;min-height:0;pointer-events:none}
+.st-actions button{pointer-events:auto}
+}
+@keyframes st-turn{0%,25%{transform:none}55%,85%{transform:rotate(-90deg)}100%{transform:none}}

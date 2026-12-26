@@ -16,7 +16,7 @@
   }
 
   function markup() {
-    return '<rect width="400" height="260" fill="#fbefd9"/><rect y="215" width="400" height="45" fill="#e8d3b4"/>' +
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' +
       '<rect x="262" y="42" width="100" height="173" rx="10" fill="#c58a55" stroke="#5a3b22" stroke-width="3"/><rect x="276" y="58" width="72" height="62" rx="8" fill="none" stroke="#a9703f" stroke-width="4"/><circle cx="280" cy="138" r="6" fill="#FFC928"/>' +
       '<g class="s1-balloon" style="transform-origin:280px 138px"><path d="M280 138Q296 106 314 84" stroke="#5a3b22" fill="none"/><ellipse cx="318" cy="62" rx="20" ry="25" fill="#F5998C" stroke="#5a3b22" stroke-width="2"/><ellipse cx="311" cy="52" rx="5" ry="8" fill="#fff" opacity=".55"/></g>' +
       '<ellipse class="s1-shadow" cx="112" cy="220" rx="52" ry="7" fill="#000" opacity=".12" style="transform-origin:112px 220px"/>' +

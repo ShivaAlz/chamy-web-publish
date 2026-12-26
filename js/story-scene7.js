@@ -31,7 +31,9 @@
       var y = 34 - Math.floor(Math.abs(200 - x) / 14);
       return '<path d="M' + x + ' ' + y + 'l24 0l-12 22Z" fill="' + ['#FFC928', '#F5998C', '#9CCB5B', '#C9A6E8'][i % 4] + '" opacity=".45"/>';
     }).join('');
-    return '<rect width="400" height="260" fill="#fbefd9"/><rect y="215" width="400" height="45" fill="#e8d3b4"/>' + flags +
+    // the garland goes on past the picture, for screens that are wider than it
+    flags += [-400, 400].map(function (dx) { return '<g transform="translate(' + dx + ' 0)">' + flags + '</g>'; }).join('');
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags +
       // rug
       '<ellipse cx="200" cy="232" rx="185" ry="22" fill="#e3b7a0" opacity=".55"/>';
   }

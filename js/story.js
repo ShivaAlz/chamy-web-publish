@@ -32,7 +32,7 @@
     '<button type="button" class="st-skip">' + L('Next scene', 'Nächste Szene') + ' ⏭</button>' +
     '<button type="button" class="st-mute" aria-pressed="false">🔊</button><button type="button" class="st-close" aria-label="' + L('Close', 'Schließen') + '">✕</button></div>' +
     '<svg class="st-stage" viewBox="0 0 400 260" aria-hidden="true"></svg>' +
-    '<p class="st-caption" aria-live="polite"></p><div class="st-actions"></div></div>';
+    '<p class="st-caption" aria-live="polite"></p><div class="st-actions"></div><div class="st-turn" aria-hidden="true"><span>📱</span></div></div>';
   document.body.appendChild(player);
   var svg = player.querySelector('.st-stage');
   var caption = player.querySelector('.st-caption');
