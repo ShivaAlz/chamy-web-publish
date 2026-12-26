@@ -212,8 +212,13 @@
         anim($('.s5-wish'), [{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 600 });
         sfx.cheer(); confetti();
         mila.face('happy'); mila.lean(0); mila.raise(120, -120);
-        anim($('.s5-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0px)' }], { duration: 480, iterations: 3 });
+        sfx.jump(); anim($('.s5-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0px)' }], { duration: 480, iterations: 3 });
         anim($('.s5-move'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0px)' }], { duration: 480, iterations: 3, delay: 120 });
+      },
+      // Chamy cheers for Mila with a big hop
+      hooray: function () {
+        anim($('.s5-move'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-26px)' }, { transform: 'translateY(0px)' }], { duration: 500, iterations: 2 });
+        anim($('.s5-breathe'), [{ transform: 'scale(1,1)' }, { transform: 'scale(1.08,.9)' }, { transform: 'scale(.93,1.09)' }, { transform: 'scale(1,1)' }], { duration: 500, iterations: 2 });
       },
       // close-up on Mila, held still so the child can read the feeling
       closeUp: function () { cam.style.transform = 'translate(-446px,-99px) scale(1.9)'; },

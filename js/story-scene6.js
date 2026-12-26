@@ -209,7 +209,7 @@
           if (!alive()) return;
           box.getAnimations().forEach(function (a) { a.cancel(); });
         }
-        sfx.pop(); sparkles(188, 180);
+        sfx.unstick(); sparkles(188, 180);
         await tween(240, function (k) { reach = 1 - k; });
         tongue.style.display = 'none'; pulled = 0;
         openMouth(false);
@@ -231,7 +231,7 @@
       // Mila jumps for joy: open it together
       thanks: function () {
         quiet = false; mila.raise(110, -110); hop();
-        anim($('.s6-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0px)' }], { duration: 450, iterations: 3 });
+        sfx.jump(); anim($('.s6-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0px)' }], { duration: 450, iterations: 3 });
         setTimeout(function () { if (alive()) mila.raise(0, 0); }, 1800);
       }
     };

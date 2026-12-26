@@ -189,7 +189,7 @@
         setTimeout(function () {
           if (!alive()) return;
           sfx.giggle(); setTimeout(function () { if (alive()) sfx.laugh(); }, 500); mila.raise(95, -95);
-          anim($('.s7-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0px)' }], { duration: 380, iterations: 4 });
+          sfx.jump(); anim($('.s7-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0px)' }], { duration: 380, iterations: 4 });
           anim($('.s7-move'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-5px)' }, { transform: 'translateY(0px)' }], { duration: 300, iterations: 4 });
           anim(frog, [{ transform: land }, { transform: 'translate(126px,57px) scale(.85)' }, { transform: land }], { duration: 300, iterations: 4 });
         }, calm ? 0 : 1300);

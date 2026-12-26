@@ -122,7 +122,7 @@
         anim($('.st-party-hat'), [{ transform: 'scale(1,1)' }, { transform: 'scale(1.15,.8)' }, { transform: 'scale(1,1)' }], { duration: 350 });
         setTimeout(function () {
           if (!alive()) return;
-          look(14, 8); mila.lean(-10); turnKey(3, 420); sfx.hop();
+          look(14, 8); mila.lean(-10); turnKey(3, 420); sfx.windup();
           anim(body, [{ transform: 'rotate(0) translateY(0)' }, { transform: 'rotate(-7deg) translateY(-9px)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(0) translateY(0)' }], { duration: 500, iterations: 2 });
         }, calm ? 0 : 900);
       },
@@ -170,7 +170,7 @@
       // Mila winds it up again
       windUp: function () {
         mila.raise(34, -20, 500); turnKey(6, 380);
-        sfx.wind();
+        sfx.windup();
         setTimeout(function () {
           if (!alive()) return;
           body.style.transform = ''; mila.raise(0, 0); mila.lean(0);
@@ -201,7 +201,7 @@
         window.ChamyPoof($('.s8-move'), react, 'happy', function () { if (alive()) $('.s8-new').setAttribute('opacity', 1); });
         anim($('.s8-move'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-20px)' }, { transform: 'translateY(0px)' }], { duration: 480, iterations: 3, delay: 800 });
         mila.raise(60, -60, 300);
-        anim($('.s8-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0px)' }], { duration: 420, iterations: 3 });
+        sfx.jump(); anim($('.s8-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0px)' }], { duration: 420, iterations: 3 });
         setTimeout(function () { if (alive()) mila.raise(0, 0); }, 1700);
       },
       // confetti for Mila

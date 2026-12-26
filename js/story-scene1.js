@@ -17,7 +17,10 @@
 
   function markup() {
     return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' +
-      '<rect x="262" y="42" width="100" height="173" rx="10" fill="#c58a55" stroke="#5a3b22" stroke-width="3"/><rect x="276" y="58" width="72" height="62" rx="8" fill="none" stroke="#a9703f" stroke-width="4"/><circle cx="280" cy="138" r="6" fill="#FFC928"/>' +
+      '<g class="s1-door" style="cursor:pointer"><rect x="262" y="42" width="100" height="173" rx="10" fill="#ffe7a3" stroke="#5a3b22" stroke-width="3"/>' +
+      '<path d="M264 62Q312 82 360 62" stroke="#5a3b22" stroke-width="1.5" fill="none"/><path d="M272 66l13 3l-9 12ZM298 72l14 0l-7 13ZM326 71l13 -2l-4 13Z" fill="#F5998C"/><path d="M285 70l13 2l-8 12ZM312 72l14 -1l-6 13ZM340 68l12 -3l-3 13Z" fill="#9CCB5B"/>' +
+      '<rect x="288" y="170" width="48" height="28" rx="6" fill="#F5998C"/><rect x="288" y="166" width="48" height="10" rx="5" fill="#fff"/><path d="M300 166v-14M312 166v-14M324 166v-14" stroke="#6DC3E3" stroke-width="4"/><g fill="#FFC928"><circle cx="300" cy="147" r="3.5"/><circle cx="312" cy="147" r="3.5"/><circle cx="324" cy="147" r="3.5"/></g>' +
+      '<g class="s1-panel" style="transform-origin:362px 128px"><rect x="262" y="42" width="100" height="173" rx="10" fill="#c58a55" stroke="#5a3b22" stroke-width="3"/><rect x="276" y="58" width="72" height="62" rx="8" fill="none" stroke="#a9703f" stroke-width="4"/><circle cx="280" cy="138" r="6" fill="#FFC928"/></g></g>' +
       '<g class="s1-balloon" style="transform-origin:280px 138px"><path d="M280 138Q296 106 314 84" stroke="#5a3b22" fill="none"/><ellipse cx="318" cy="62" rx="20" ry="25" fill="#F5998C" stroke="#5a3b22" stroke-width="2"/><ellipse cx="311" cy="52" rx="5" ry="8" fill="#fff" opacity=".55"/></g>' +
       '<ellipse class="s1-shadow" cx="112" cy="220" rx="52" ry="7" fill="#000" opacity=".12" style="transform-origin:112px 220px"/>' +
       '<ellipse class="s1-boxshadow" cx="232" cy="219" rx="34" ry="5" fill="#000" opacity=".14" style="transform-origin:232px 219px"/>' +
@@ -258,6 +261,37 @@
 
     return {
       box: box,
+      door: $('.s1-door'),
+      // knock, the door swings open and we go in through it
+      openDoor: async function () {
+        var door = $('.s1-door'), panel = $('.s1-panel');
+        door.style.cursor = 'default';
+        look(14, 0);
+        for (var i = 0; i < 2; i++) {
+          sfx.knock();
+          anim(door, [{ transform: 'translateX(0px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(0px)' }], { duration: 220 });
+          await wait(330);
+          if (!alive()) return;
+        }
+        await wait(300);
+        sfx.door();
+        anim($('.s1-balloon'), [{ transform: 'translate(0px,0px)', opacity: 1 }, { transform: 'translate(14px,-46px)', opacity: 0 }], { duration: 900, fill: 'forwards' });
+        anim(panel, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(.16)' }], { duration: 800, fill: 'forwards' });
+        await wait(1000);
+        if (!alive()) return;
+        sfx.cheer();
+        // the view moves into the doorway
+        var from = [0, 0, 400, 260], to = [281, 100, 66, 43], t0 = null, ms = calm ? 1 : 1100;
+        await new Promise(function (done) {
+          requestAnimationFrame(function step(now) {
+            if (!alive()) return done();
+            if (t0 === null) t0 = now;
+            var k = Math.max(0, Math.min(1, (now - t0) / ms)); k = k * k * (3 - 2 * k);
+            svg.setAttribute('viewBox', from.map(function (v, i) { return (v + (to[i] - v) * k).toFixed(1); }).join(' '));
+            if (k < 1) requestAnimationFrame(step); else done();
+          });
+        });
+      },
       // Chamy hops in from the left
       enter: function () {
         sfx.door();
@@ -315,7 +349,7 @@
           if (!alive()) return;
           a.cancel(); b.cancel();
         }
-        sfx.pop();
+        sfx.unstick();
         tween(280, function (k) { return k * k; }, function (v) { reach = 1 - v; bend = 2 - 40 * Math.sin(v * Math.PI); }).then(function () {
           openMouth(1, .1, 160); setTimeout(function () { mouth.style.display = 'none'; }, calm ? 1 : 170);
         });

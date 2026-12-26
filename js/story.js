@@ -66,6 +66,9 @@
     ribbit: function () { tone([150, 130, 170], 0.09, 'sawtooth'); },
     whoosh: function () { tone([500, 380, 260, 180], 0.05, 'triangle'); },
     hop: function () { tone([300, 600], 0.09); },
+    jump: function () { tone([300, 500, 800], 0.09); },
+    windup: function () { tone([200, 230, 260, 290, 320, 350], 0.09, 'square'); },
+    unstick: function () { tone([180, 420, 700], 0.07); },
     stretch: function () { tone([200, 240, 290, 350, 420, 500], 0.14, 'triangle'); },
     calm: function () { tone([392, 330], 0.18); },
     happy: function () { tone([523, 659, 784], 0.12); },
@@ -79,7 +82,7 @@
     SFX[name] = function () {
       if (muted) return;
       var sound = clips[name] || (clips[name] = new Audio(BASE + 'assets/story/sfx/' + name + '.mp3'));
-      sound.volume = 0.45; // quieter than the voices
+      sound.volume = 0.85; // clearly heard, the music makes room for voices and effects
       sound.currentTime = 0;
       var playing = sound.play();
       if (playing) playing.catch(function (e) { if (e.name === 'NotSupportedError') beep(); });
@@ -129,7 +132,7 @@
     var busy = false;
     Object.keys(tracks).forEach(function (name) {
       var t = tracks[name];
-      var goal = name === playing && !muted ? LEVEL[name] * (speaking ? 0.4 : 1) : 0;
+      var goal = name === playing && !muted ? LEVEL[name] * (speaking ? 0.08 : 1) : 0;
       var v = volumeOf(t), next = v + Math.max(-0.015, Math.min(0.008, goal - v));
       setVolume(t, next);
       if (goal === 0 && next < 0.005) t.pause(); else busy = true;
@@ -392,7 +395,9 @@
       await s1.pull(dragged); alive(id);
       s1.wink();
       await say(N, 'What could be in there? It’s a secret.', 'Was ist da wohl drin? Das ist ein Geheimnis.', id);
-      await tap('🎈 ' + L('Go to the party', 'Zur Party'), id, { at: [300, 228], icon: '🎈', hand: true });
+      await say(N, 'Behind the door is Mila’s party. Can you knock?', 'Hinter der Tür ist Milas Fest. Kannst du anklopfen?', id);
+      await tap('✊ ' + L('Knock', 'Anklopfen'), id, { el: s1.door });
+      await s1.openDoor(); alive(id);
       return 'party';
     },
     party: async function (id) {
@@ -549,6 +554,7 @@
       music(null); // a feeling: quiet
       s8.happy();
       await sleep(700, id);
+      hearts();
       await say(N, 'Chamy is happy! Chamy asked, and waited.', 'Chamy ist fröhlich! Chamy hat gefragt und gewartet.', id);
       s8.party();
       music('party');
@@ -567,8 +573,15 @@
       current = at;
       music(SCENE_MUSIC[at]);
       skipBtn.hidden = !NEXT[at];
+      // a new picture fades in; the choice is asked over the picture that is already there
+      svg.getAnimations().forEach(function (a) { a.cancel(); });
+      if (at !== 'choice') {
+        svg.setAttribute('viewBox', '0 0 400 260');
+        svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450 });
+      }
       at = await SCENES[at](id, state);
       alive(id);
+      if (at && at !== 'choice') { svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); await sleep(300, id); }
     }
   }
 
@@ -607,6 +620,8 @@
     s5.wish();
     await sleep(2200, id); // Mila has time for her wish
     await s5.milaBlows(); alive(id);
+    s5.hooray();
+    await say('Chamy', 'Hooray!', 'Hurra!', id);
     await say('Mila', 'I made my wish!', 'Ich habe mir etwas gewünscht!', id);
     s5.closeUp();
     await say(N, 'How does Mila feel?', 'Wie fühlt sich Mila?', id);
@@ -615,10 +630,72 @@
     s5.wideShot(); await sleep(1100, id);
     s5.yellow();
     await sleep(900, id); // let the colour change land
-    await say(N, 'Chamy is happy!', 'Chamy ist fröhlich!', id);
+    hearts();
+    await say(N, 'Chamy is happy, too!', 'Chamy ist auch fröhlich!', id);
     await say(N, 'Chamy waited, and Mila had time for her wish.', 'Chamy hat gewartet, und Mila hatte Zeit für ihren Wunsch.', id);
     s5.green(); // back to calm: nothing to explain, the child sees it
     await sleep(1700, id);
+  }
+
+  /* ---------- cuddly extras ---------- */
+  var stillness = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function shapeIn(parent, tag, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    parent.appendChild(el);
+    return el;
+  }
+  // Chamy is ticklish and Mila waves back. Only while there is music: the decisions,
+  // feelings and explanations are quiet, and nothing should distract from them.
+  var tickledAt = 0;
+  svg.addEventListener('pointerdown', function (e) {
+    if (!playing || stillness || Date.now() - tickledAt < 1100) return;
+    var mila = e.target.closest('.m-move'), chamy = !mila && e.target.closest('[class$="-react"]');
+    if (mila) {
+      tickledAt = Date.now();
+      var arm = mila.querySelector('.m-armR');
+      arm.animate([0, -125, -90, -130, -90, 0].map(function (d) { return { transform: 'rotate(' + d + 'deg)' }; }), { duration: 1000, easing: 'ease-in-out' });
+      mila.querySelector('.m-body').animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0px)' }], { duration: 330, iterations: 2, composite: 'add' });
+      if (!speaking) SFX.sparkle();
+    } else if (chamy) {
+      var body = chamy.querySelector('[class$="-breathe"]');
+      if (!body) return;
+      tickledAt = Date.now();
+      // the whole body laughs: squashes, hops and wobbles
+      body.animate([[0, 0, 1, 1], [0, -7, 1.08, .9], [-16, 6, .94, 1.08], [0, -5, 1.09, .9], [-13, 5, .95, 1.07], [0, -3, 1.06, .93], [-7, 2, .98, 1.03], [0, 0, 1, 1]].map(function (k) {
+        return { transform: 'translateY(' + k[0] + 'px) rotate(' + k[1] + 'deg) scale(' + k[2] + ',' + k[3] + ')' };
+      }), { duration: 1200, composite: 'add' });
+      // and the face: eyes squeezed shut, mouth wide open (the yellow drawing keeps its own face)
+      var yellow = chamy.querySelector('[class$="-new"]');
+      if (!yellow || getComputedStyle(yellow).opacity === '0') {
+        var face = shapeIn(body, 'g', { 'pointer-events': 'none' });
+        [[114, 131], [228, 130]].forEach(function (c) {
+          shapeIn(face, 'ellipse', { cx: c[0], cy: c[1], rx: 37, ry: 40, fill: '#b6d869' });
+          shapeIn(face, 'path', { d: 'M' + (c[0] - 28) + ' ' + (c[1] + 9) + 'Q' + c[0] + ' ' + (c[1] - 24) + ' ' + (c[0] + 28) + ' ' + (c[1] + 9), fill: 'none', stroke: '#3f5f12', 'stroke-width': 7, 'stroke-linecap': 'round' });
+        });
+        var mouth = shapeIn(face, 'g', {});
+        mouth.style.transformOrigin = '170px 180px';
+        shapeIn(mouth, 'path', { d: 'M121 174Q170 214 219 174Q212 246 170 246Q128 246 121 174Z', fill: '#8c2f2a', stroke: '#3f5f12', 'stroke-width': 5, 'stroke-linejoin': 'round' });
+        shapeIn(mouth, 'ellipse', { cx: 170, cy: 228, rx: 24, ry: 12, fill: '#f27d93' });
+        mouth.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.72)' }, { transform: 'scaleY(1.05)' }], { duration: 270, iterations: 4 });
+        setTimeout(function () { face.remove(); }, 1200);
+      }
+      [83, 256].forEach(function (x) {
+        var blush = shapeIn(body, 'ellipse', { cx: x, cy: 172, rx: 25, ry: 17, fill: '#ff8fa3', opacity: 0, 'pointer-events': 'none' });
+        blush.animate([{ opacity: 0 }, { opacity: .75, offset: .2 }, { opacity: .75, offset: .7 }, { opacity: 0 }], { duration: 1100 }).onfinish = function () { blush.remove(); };
+      });
+      if (!speaking) SFX.giggle();
+    }
+  });
+  // little hearts float up when Chamy and Mila are happy together
+  function hearts() {
+    if (stillness) return;
+    [[95, 100], [160, 130], [215, 95], [270, 135], [330, 80], [190, 165], [130, 70]].forEach(function (at, i) {
+      var g = shapeIn(svg, 'g', { transform: 'translate(' + at[0] + ' ' + at[1] + ')', 'pointer-events': 'none' });
+      var heart = shapeIn(g, 'path', { d: 'M0 8C-16 -3 -9 -15 0 -6C9 -15 16 -3 0 8Z', fill: i % 2 ? '#F5998C' : '#e8607a', stroke: '#8c2f45', 'stroke-width': 1.5, opacity: 0 });
+      heart.animate([{ opacity: 0, transform: 'translate(0px,14px) scale(.3)' }, { opacity: 1, transform: 'translate(' + (i % 3 - 1) * 7 + 'px,-8px) scale(1.15)', offset: .3 },
+        { opacity: 0, transform: 'translate(' + (i % 3 - 1) * -6 + 'px,-52px) scale(.9)' }], { duration: 2200, delay: i * 170, fill: 'both' }).onfinish = function () { g.remove(); };
+    });
   }
 
   // Called from the touch that opens the story: start and stop each sound once
