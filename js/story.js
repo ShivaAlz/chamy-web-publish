@@ -155,8 +155,8 @@
     return list.filter(function (v) { return v.lang.indexOf(p) === 0; }).sort(function (x, y) { return score(y) - score(x); })[0];
   }
   // Recorded lines (assets/story/audio) are used when they exist; otherwise the browser voice
-  var recorded = [], clip = null;
-  if (!DE) fetch(BASE + 'assets/story/audio/index.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { recorded = l; }).catch(function () {});
+  var recorded = [], clip = null, VOICES = BASE + 'assets/story/audio/' + (DE ? 'de/' : '');
+  fetch(VOICES + 'index.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { recorded = l; }).catch(function () {});
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
   // loudness of a clip in 40 ms steps (0..1), so the mouth follows the voice
   function envelope(url) {
@@ -205,7 +205,7 @@
   // may play again later, so every line goes through this one element.
   var mouthpiece = new Audio(), finishLine = null;
   function playClip(name, who, id) {
-    var url = BASE + 'assets/story/audio/' + name + '.mp3';
+    var url = VOICES + name + '.mp3';
     return envelope(url).then(function (env) {
       alive(id);
       return new Promise(function (res) {
@@ -505,10 +505,6 @@
       s6.bubbles.forEach(function (b) { b.onclick = null; });
       s6.pick(n);
       await say(N, 'Maybe! Let’s see.', 'Vielleicht! Schauen wir mal.', id);
-      await s6.stick(); alive(id);
-      await say('Chamy', 'Not again!', 'Nicht schon wieder!', id);
-      var dragged = await pullOn(s6, 192, '✋ ' + L('Pull!', 'Ziehen!'), id);
-      await s6.pull(dragged); alive(id);
       s6.give();
       await say('Chamy', 'Here you are, Mila.', 'Für dich, Mila.', id);
       s6.thanks();

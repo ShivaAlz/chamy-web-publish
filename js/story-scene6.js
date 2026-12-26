@@ -219,6 +219,8 @@
       },
       // Chamy gives the present to Mila
       give: function () {
+        quiet = true;
+        bubbles.forEach(function (b) { b.style.transition = 'opacity .5s'; b.style.opacity = 0; });
         look(15, 4); react.style.transform = 'rotate(7deg)';
         setTimeout(function () { if (alive()) react.style.transform = ''; }, 900);
         sfx.hop();

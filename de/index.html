@@ -10,6 +10,7 @@
 <link rel="preload" href="../assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/style.css?v=25">
+<link rel="stylesheet" href="../css/story.css?v=6">
 </head>
 <body>
 
@@ -35,7 +36,7 @@
       <p class="eyebrow clay-pill">Konzeptdemo · für Kinder von 4–7</p>
       <h1>Kleine Geschichten<br>für <em>große Gefühle</em></h1>
       <p class="lead">Chamy ist eine Lernplattform für Kinder von 4 bis 7 Jahren, die vor allem mit Ton arbeitet. In kurzen Alltagsgeschichten üben Kinder soziale Momente wie Warten, Teilen und Mitspielen, und das Chamäleon Chamy zeigt jedes Gefühl mit einer neuen Farbe.</p>
-      <a class="clay-btn primary" href="#stories">Geschichten ansehen</a>
+      <button type="button" class="clay-btn primary hero-play">▶ Geschichte spielen</button>
     </div>
 
     <div class="hero-stage">
@@ -55,6 +56,36 @@
         <button class="dot" data-mood="sad"   style="--c:#3F82B8" aria-label="Traurig"    aria-pressed="false"></button>
       </div>
       <p class="hint">Tippe auf einen Kreis, um Chamys Gefühl zu ändern.</p>
+    </div>
+  </section>
+
+  <!-- GESCHICHTEN (PLATZHALTER) -->
+  <section class="stories" id="stories">
+    <h2>Geschichten</h2>
+    <p class="section-lead">Die ersten Geschichten entstehen gerade. Hier siehst du, was kommt.</p>
+    <div class="peek-wrap stories-wrap">
+    <img class="peek" src="../assets/chamy-happy.png" alt="" width="148" height="170">
+    <div class="story-grid">
+
+      <article class="clay story placeholder" style="--c:#F5C26B">
+        <div class="cover"><span class="ico" aria-hidden="true">🚌</span></div>
+        <div class="body">
+          <h3>Bushaltestelle</h3>
+          <p>Warten und der Reihe nach einsteigen.</p>
+          <span class="soon">Bald verfügbar</span>
+        </div>
+      </article>
+
+      <article class="clay story placeholder" style="--c:#9CCB5B">
+        <div class="cover"><span class="ico" aria-hidden="true">🎠</span></div>
+        <div class="body">
+          <h3>Spielplatz</h3>
+          <p>Mitspielen fragen und Spielzeug teilen.</p>
+          <span class="soon">Bald verfügbar</span>
+        </div>
+      </article>
+
+    </div>
     </div>
   </section>
 
@@ -132,54 +163,6 @@
     </ul>
   </section>
 
-  <!-- GESCHICHTEN (PLATZHALTER) -->
-  <section class="stories" id="stories">
-    <h2>Geschichten</h2>
-    <p class="section-lead">Die ersten Geschichten entstehen gerade. Hier siehst du, was kommt.</p>
-    <div class="peek-wrap stories-wrap">
-    <img class="peek" src="../assets/chamy-happy.png" alt="" width="148" height="170">
-    <div class="story-grid">
-
-      <article class="clay story placeholder" style="--c:#F5C26B">
-        <div class="cover"><span class="ico" aria-hidden="true">🚌</span></div>
-        <div class="body">
-          <h3>Bushaltestelle</h3>
-          <p>Warten und der Reihe nach einsteigen.</p>
-          <span class="soon">Bald verfügbar</span>
-        </div>
-      </article>
-
-      <article class="clay story placeholder" style="--c:#9CCB5B">
-        <div class="cover"><span class="ico" aria-hidden="true">🎠</span></div>
-        <div class="body">
-          <h3>Spielplatz</h3>
-          <p>Mitspielen fragen und Spielzeug teilen.</p>
-          <span class="soon">Bald verfügbar</span>
-        </div>
-      </article>
-
-      <article class="clay story placeholder" style="--c:#6DC3E3">
-        <div class="cover"><span class="ico" aria-hidden="true">✏️</span></div>
-        <div class="body">
-          <h3>Klassenzimmer</h3>
-          <p>Sich melden und zuhören, wenn andere sprechen.</p>
-          <span class="soon">Bald verfügbar</span>
-        </div>
-      </article>
-
-      <article class="clay story placeholder" style="--c:#C9A6E8">
-        <div class="cover"><span class="ico" aria-hidden="true">🏠</span></div>
-        <div class="body">
-          <h3>Zuhause &amp; Nachmittagsbetreuung</h3>
-          <p>Begrüßen und sich einfach entschuldigen, um es wieder gut zu machen.</p>
-          <span class="soon">Bald verfügbar</span>
-        </div>
-      </article>
-
-    </div>
-    </div>
-  </section>
-
   <!-- TEAM -->
   <section class="team-sec" id="team">
     <h2>Team</h2>
@@ -219,5 +202,14 @@
 <div class="cord" id="cord" aria-hidden="true"><i class="cord-line" id="cordLine"></i><button class="cord-bead" id="cordBead" tabindex="-1" title="Nächster Abschnitt"></button></div>
 
 <script src="../js/app.js?v=20"></script>
+<script src="../js/story-scene1.js?v=16"></script>
+<script src="../js/story-scene2.js?v=9"></script>
+<script src="../js/story-scene3.js?v=9"></script>
+<script src="../js/story-scene4.js?v=11"></script>
+<script src="../js/story-scene5.js?v=10"></script>
+<script src="../js/story-scene6.js?v=8"></script>
+<script src="../js/story-scene7.js?v=8"></script>
+<script src="../js/story-scene8.js?v=12"></script>
+<script src="../js/story.js?v=49"></script>
 </body>
 </html>

@@ -31,7 +31,7 @@
         '<ellipse cx="' + x + '" cy="2" rx="' + 8.5 * big + '" ry="' + 10 * big + '" fill="#fff" stroke="#3d2314" stroke-width="1.6"/>' +
         '<circle cx="' + x + '" cy="3.5" r="' + 7 * big + '" fill="#6b3d1e"/><circle cx="' + x + '" cy="4" r="' + 4.4 * big + '" fill="#2a160a"/>' +
         '<circle cx="' + (x + 2.8) + '" cy="-.5" r="' + 2.8 * big + '" fill="#fff"/><circle cx="' + (x - 3) + '" cy="7" r="1.5" fill="#fff" opacity=".85"/>' +
-        '<path d="M' + (x - 9.5) + ' -3Q' + x + ' -12 ' + (x + 9.5) + ' -3" stroke="#3d2314" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>';
+        '<path d="M' + (x - 8.6 * big) + ' 0Q' + x + ' ' + -14.5 * big + ' ' + (x + 8.6 * big) + ' 0" stroke="#3d2314" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>';
     }
     function tail(cls, s) {
       return '<g class="' + cls + '" style="transform-origin:' + s * 30 + 'px -14px">' +
@@ -76,8 +76,10 @@
         '<path d="M-14 18q-9 -5 -18 -1"/><path d="M-15 24q-11 1 -21 6"/><path d="M-13 30q-7 6 -15 13"/></g></g>') +
       (mood ? '' : '<g class="m-sad" style="display:none"><path d="M-22 -9L-9 -14M22 -9L9 -14" stroke="#5a3b22" stroke-width="2.6" stroke-linecap="round"/><path d="M21 10q7 11 0 14q-7 -3 0 -14" fill="#6DC3E3"/></g>') +
       // fringe
-      '<path d="M-37 1C-43 -30 -22 -44 2 -43C28 -42 43 -26 37 1C31 -6 26 -13 22 -21C12 -12 -8 -8 -24 -15C-27 -8 -31 -3 -37 1Z" fill="' + HAIR + '" ' + O + '/>' +
+      '<path d="M-37 1C-43 -30 -22 -44 2 -43C28 -42 43 -26 37 1C31 -6 26 -13 22 -21C12 -19 -8 -17 -24 -19C-27 -10 -31 -3 -37 1Z" fill="' + HAIR + '" ' + O + '/>' +
       '<path d="M-22 -31Q-8 -39 8 -36" stroke="#b9774a" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      // round, raised eyebrows; the sad ones replace them
+      (sad ? '' : '<path class="m-brow" d="M-21 -12Q-14.5 -18 -8 -13.5M21 -12Q14.5 -18 8 -13.5" stroke="#5a3b22" stroke-width="2.2" fill="none" stroke-linecap="round"/>') +
       (sad ? '<path d="M-22 -9L-9 -14M22 -9L9 -14" stroke="#5a3b22" stroke-width="2.6" stroke-linecap="round"/><path d="M21 10q7 11 0 14q-7 -3 0 -14" fill="#6DC3E3"/>' : '') +
       '</g></g></g>';
   }
@@ -117,7 +119,7 @@
             show('.m-blow', mood === 'blow');
             if (mood === 'blow') anim($('.m-gust'), [{ transform: 'translate(6px,0px)', opacity: 0 }, { transform: 'translate(-8px,1px)', opacity: 1 }, { transform: 'translate(-28px,4px)', opacity: 0 }], { duration: 420, iterations: 3 });
           }
-          if ($('.m-sad')) { show('.m-sad', mood === 'sad'); show('.m-frown', mood === 'sad'); }
+          if ($('.m-sad')) { show('.m-brow', mood !== 'sad'); show('.m-sad', mood === 'sad'); show('.m-frown', mood === 'sad'); }
         },
         raise: raise,
         lean: function (deg) { anim(head, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + deg + 'deg)' }], { duration: 500, easing: SPRING, fill: 'forwards' }); },
