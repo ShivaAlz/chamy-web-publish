@@ -27,7 +27,16 @@
       '<path d="M120 173Q170 221 220 173" fill="none" stroke="#b5d767" stroke-width="17" stroke-linecap="round"/>' +
       '<g class="s8-o" style="transform-origin:170px 190px"><ellipse cx="170" cy="190" rx="17" ry="18" fill="#6b2320" stroke="#3f5f12" stroke-width="6"/>' +
       '<ellipse cx="170" cy="199" rx="9" ry="5" fill="#e0707a"/></g></g>';
-    return S.room() + S.chamy('s8', colour + air) + S.mila('s8', 338) +
+    // a drawn front leg that can bend, used while Chamy raises a paw
+    var L2 = ' stroke="#486717" stroke-width="4.5" stroke-linejoin="round"';
+    var LP = L2.replace('4.5', '3.5'); // the paw is scaled up
+    var toes = [[-9, 8], [0, 11], [9, 8]];
+    var paw = '<g class="s8-paw">' + toes.map(function (t) { return '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="7"' + LP + ' fill="#b5d767"/>'; }).join('') +
+      '<ellipse cx="0" cy="1" rx="15" ry="12"' + LP + ' fill="#b5d767"/><ellipse cx="0" cy="3" rx="12.5" ry="10" fill="#b5d767"/>' +
+      '<path d="M-4.5 10v6M4.5 10v6" stroke="#486717" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>';
+    var arm = '<g class="s8-arm" style="display:none"><path class="s8-limb" fill="#b5d767"' + L2 + '/>' +
+      '<ellipse cx="209" cy="248" rx="12.5" ry="13" fill="#b5d767"/>' + paw + '</g>';
+    return S.room() + S.chamy('s8', colour + air + arm) + S.mila('s8', 338) +
       '<g class="s8-frog" style="transform:' + ON_HAT + '"><g class="s8-body" style="transform-origin:0px 0px">' + key + S.FROG + '</g></g>' +
       '<g class="s8-fx"></g>';
   }
@@ -59,6 +68,50 @@
     }
 
     mila.face('happy'); look(14, 8);
+    new Image().src = BASE + 'assets/story/chamy-calm-noarm.webp'; // ready before it is needed
+
+    // the leg is redrawn every frame as a soft curve: shoulder, elbow, paw
+    var SHOULDER = [208, 250];
+    function drawArm(elbow, hand, turn) {
+      var left = [], right = [];
+      for (var i = 0; i <= 14; i++) {
+        var t = i / 14, r = 1 - t;
+        var x = r * r * SHOULDER[0] + 2 * r * t * elbow[0] + t * t * hand[0], y = r * r * SHOULDER[1] + 2 * r * t * elbow[1] + t * t * hand[1];
+        var dx = 2 * r * (elbow[0] - SHOULDER[0]) + 2 * t * (hand[0] - elbow[0]), dy = 2 * r * (elbow[1] - SHOULDER[1]) + 2 * t * (hand[1] - elbow[1]);
+        var len = Math.hypot(dx, dy) || 1, w = 13 + 3 * t; // like the drawn leg: wider towards the paw
+        left.push((x - dy / len * w) + ' ' + (y + dx / len * w));
+        right.unshift((x + dy / len * w) + ' ' + (y - dx / len * w));
+      }
+      $('.s8-limb').setAttribute('d', 'M' + left.join('L') + 'L' + right.join('L') + 'Z');
+      $('.s8-paw').setAttribute('transform', 'translate(' + hand[0] + ' ' + hand[1] + ') rotate(' + turn + ') scale(1.32)');
+    }
+    function raiseArm() {
+      var base = $('.s8-breathe > image'), arm = $('.s8-arm'), whole = base.getAttribute('href');
+      var DOWN = { e: [209, 295], h: [200, 333], turn: 0 }, UP = { e: [262, 290], h: [262, 226], turn: 180 };
+      var t0 = null, total = 2700;
+      function mix(a, b, k) { return a + (b - a) * k; }
+      function smooth(k) { return k * k * (3 - 2 * k); }
+      drawArm(DOWN.e, DOWN.h, 0);
+      base.setAttribute('href', BASE + 'assets/story/chamy-calm-noarm.webp');
+      arm.style.display = '';
+      react.style.transform = 'rotate(3deg)';
+      requestAnimationFrame(function frame(now) {
+        if (!alive()) return;
+        if (t0 === null) t0 = now;
+        var ms = Math.max(0, now - t0);
+        // up with a little overshoot, wave, then softly down again
+        var up = Math.min(1, ms / 600), down = Math.max(0, Math.min(1, (ms - (total - 600)) / 600));
+        var k = down ? 1 - smooth(down) : smooth(up) + Math.sin(up * Math.PI) * 0.08;
+        var wave = ms > 550 && !down ? Math.sin((ms - 550) / 130) * Math.min(1, (ms - 550) / 200) : 0;
+        // the paw travels on an arc to the side, not straight through the body
+        var arc = Math.sin(Math.min(1, k) * Math.PI) * 30;
+        drawArm([mix(DOWN.e[0], UP.e[0], k), mix(DOWN.e[1], UP.e[1], k)],
+          [mix(DOWN.h[0], UP.h[0], k) + arc + wave * 11, mix(DOWN.h[1], UP.h[1], k) + Math.abs(wave) * 3],
+          -mix(DOWN.turn, UP.turn, Math.min(1, k)) + wave * 22);
+        if (ms < total) requestAnimationFrame(frame);
+        else { arm.style.display = 'none'; base.setAttribute('href', whole); react.style.transform = ''; }
+      });
+    }
     return {
       // Mila winds up her frog and it wiggles
       play: function () {
@@ -80,6 +133,7 @@
       // Chamy looks up at Mila and asks
       ask: function () {
         react.style.transform = ''; look(15, -2);
+        if (!calm) raiseArm();
         anim($('.s8-move'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0px)' }], { duration: 400 });
       },
       // Mila nods

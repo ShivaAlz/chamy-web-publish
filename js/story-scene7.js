@@ -142,6 +142,7 @@
     anim($('.s7-carry'), [{ transform: 'translate(81px,-4px)' }, { transform: 'translate(0px,0px)' }], { duration: 1100 });
     return {
       // rings and a "knock!" where the child knocked
+      box: box,
       knock: function () {
         sfx.knock(); shake();
         [0, 1].forEach(function (i) {
@@ -163,33 +164,10 @@
           setTimeout(function () { if (alive()) mila.raise(0, 0); }, 2600);
         }, 300);
       },
-      // Chamy's tongue sneaks into the present
-      sneak: async function () {
-        eye.style.display = 'none';
-        open(-6, 14); look(16, 8); react.style.transform = 'rotate(-5deg) scale(.97,1.04)';
-        await wait(400);
-        if (!alive()) return;
-        mouth.style.display = ''; mouth.getBoundingClientRect(); mouth.style.transform = 'scaleY(1)';
-        await wait(220);
-        if (!alive()) return;
-        react.style.transform = 'rotate(5deg)';
-        tongue.style.display = '';
-        await tween(1100, 1);
-        mila.raise(-34, 34, 300);
-      },
-      // "Stop, tongue!": it snaps back, and something answers from inside
-      stop: async function () {
-        sfx.whoosh(); look(0, 0);
-        await tween(230, 0);
-        if (!alive()) return;
-        tongue.style.display = 'none';
-        mouth.style.transform = 'scaleY(.1)';
-        setTimeout(function () { mouth.style.display = 'none'; }, calm ? 1 : 230);
-        react.style.transform = 'scale(1.06,.93)'; open(0, 0); mila.raise(0, 0);
-        await wait(500);
-        if (!alive()) return;
-        react.style.transform = ''; look(15, 7);
-        sfx.ribbit(); shake(); s.pop(DE ? 'Quak!' : 'Ribbit!', 207, 138, 22, '#2f7d32');
+      // something inside the present answers
+      croak: function () {
+        sfx.ribbit(); shake(); look(15, 7);
+        s.pop(DE ? 'Quak!' : 'Ribbit!', 207, 138, 22, '#2f7d32');
       },
       // the frog jumps out and lands on Chamy's party hat
       jump: function () {

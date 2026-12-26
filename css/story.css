@@ -22,3 +22,5 @@
 @keyframes st-hop{50%{transform:translateY(-28px)}}
 @keyframes st-flame{to{opacity:.65}}
 @keyframes st-breath{0%{transform:scale(1.5)}100%{transform:scale(.6)}}
+/* the child plays on the picture; these stay reachable with the keyboard */
+.st-sr:not(:focus-visible){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}

@@ -28,7 +28,7 @@
   player.setAttribute('aria-modal', 'true');
   player.setAttribute('aria-label', L('Story: Mila’s birthday', 'Geschichte: Milas Geburtstag'));
   player.innerHTML =
-    '<div class="st-box"><div class="st-bar"><span class="st-note">' + L('Prototype · temporary drawings and computer voice', 'Prototyp · vorläufige Bilder und Computerstimme') + '</span>' +
+    '<div class="st-box"><div class="st-bar"><span class="st-note"></span>' +
     '<button type="button" class="st-skip">' + L('Next scene', 'Nächste Szene') + ' ⏭</button>' +
     '<button type="button" class="st-mute" aria-pressed="false">🔊</button><button type="button" class="st-close" aria-label="' + L('Close', 'Schließen') + '">✕</button></div>' +
     '<svg class="st-stage" viewBox="0 0 400 260" aria-hidden="true"></svg>' +
@@ -88,7 +88,7 @@
 
   // Background music: very quiet, quieter still while someone speaks, and silent
   // during decisions, explanations and feelings (no music() = silence)
-  var LEVEL = { calm: 0.34, party: 0.22 };
+  var LEVEL = { calm: 0.2, party: 0.11 };
   var SCENE_MUSIC = { door: 'calm', party: 'party', candles: 'party', guess: 'party', knock: 'party', turn: 'calm' };
   var tracks = {}, playing = null, speaking = false, line = 0, fader = null;
   function music(name) {
@@ -97,25 +97,46 @@
       var t = tracks[playing];
       if (!t) {
         t = tracks[playing] = new Audio(BASE + 'assets/story/music/' + playing + '.mp3');
-        t.loop = true; t.volume = 0;
+        t.loop = true;
+        route(t);
       }
+      if (ac && ac.state === 'suspended') ac.resume();
       var p = t.play(); if (p) p.catch(function () {});
     }
     if (!fader) fader = setInterval(fade, 60);
   }
+  // iPhone and iPad ignore an audio element's volume, so the music goes through a
+  // Web Audio gain control, which works everywhere
+  function route(t) {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    try {
+      if (!ac && Ctx) ac = new Ctx();
+      if (ac) {
+        var gain = ac.createGain();
+        gain.gain.value = 0;
+        ac.createMediaElementSource(t).connect(gain);
+        gain.connect(ac.destination);
+        t.gain = gain.gain;
+        return;
+      }
+    } catch (e) { /* fall back to the element's own volume */ }
+    t.volume = 0;
+  }
+  function volumeOf(t) { return t.gain ? t.gain.value : t.volume; }
+  function setVolume(t, v) { v = Math.max(0, Math.min(1, v)); if (t.gain) t.gain.value = v; else t.volume = v; }
   // moves every track one small step towards the volume it should have now
   function fade() {
     var busy = false;
     Object.keys(tracks).forEach(function (name) {
       var t = tracks[name];
-      var goal = name === playing && !muted ? LEVEL[name] * (speaking ? 0.5 : 1) : 0;
-      var next = t.volume + Math.max(-0.015, Math.min(0.008, goal - t.volume));
-      t.volume = Math.max(0, Math.min(1, next));
-      if (goal === 0 && t.volume < 0.005) t.pause(); else busy = true;
+      var goal = name === playing && !muted ? LEVEL[name] * (speaking ? 0.4 : 1) : 0;
+      var v = volumeOf(t), next = v + Math.max(-0.015, Math.min(0.008, goal - v));
+      setVolume(t, next);
+      if (goal === 0 && next < 0.005) t.pause(); else busy = true;
     });
     if (!busy) { clearInterval(fader); fader = null; }
   }
-  function quietNow() { playing = null; Object.keys(tracks).forEach(function (n) { tracks[n].pause(); tracks[n].volume = 0; }); }
+  function quietNow() { playing = null; Object.keys(tracks).forEach(function (n) { tracks[n].pause(); setVolume(tracks[n], 0); }); }
 
   var STOP = {};
   function alive(id) { if (id !== run) throw STOP; }
@@ -223,20 +244,121 @@
   var DAD = L('Dad', 'Papa'), ALL = L('All', 'Alle');
 
   // Buttons under the picture; resolves with the chosen index
-  function choose(labels, id) {
+  // The child plays on the picture itself. A spot says where: { el } touches a thing in the
+  // scene, { at: [x, y] } puts a label there, {} means the scene already handles the touch.
+  // The buttons under the picture stay for keyboard and screen reader users.
+  function choose(labels, id, spots) {
     alive(id);
     return new Promise(function (res) {
+      var gone = [];
       actions.innerHTML = '';
       labels.forEach(function (label, i) {
         var b = document.createElement('button');
-        b.type = 'button'; b.className = 'clay-btn st-choice'; b.textContent = label;
-        b.onclick = function () { actions.innerHTML = ''; res(i); };
+        b.type = 'button'; b.className = 'clay-btn st-choice' + (spots ? ' st-sr' : ''); b.textContent = label;
+        b.onclick = function () { gone.forEach(function (f) { f(); }); actions.innerHTML = ''; res(i); };
         actions.appendChild(b);
+        if (spots && spots[i]) gone.push(place(spots[i], b, label));
       });
-      actions.firstChild.focus({ preventScroll: true });
+      if (!spots) actions.firstChild.focus({ preventScroll: true });
     }).then(function (i) { alive(id); return i; });
   }
-  function tap(label, id) { return choose([label], id); }
+  function make(tag, attrs, parent) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    parent.appendChild(el);
+    return el;
+  }
+  // where something in the scene is, in the picture's own coordinates
+  function areaOf(el) {
+    var r = el.getBoundingClientRect(), m = svg.getScreenCTM().inverse(), a = svg.createSVGPoint(), b = svg.createSVGPoint();
+    a.x = r.left; a.y = r.top; b.x = r.right; b.y = r.bottom;
+    a = a.matrixTransform(m); b = b.matrixTransform(m);
+    return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+  }
+  function place(spot, button, label) {
+    var press = function () { button.click(); };
+    if (spot.el) {
+      var r = areaOf(spot.el), w = Math.max(50, r.w + 12), h = Math.max(50, r.h + 12), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      var hit = make('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, fill: 'transparent', style: 'cursor:pointer' }, svg);
+      hit.onclick = press;
+      var away = null, timer = setTimeout(function () { if (hit.isConnected) away = hint(cx - 14, cy + 30, 0, -12); }, spot.wait || 0);
+      return function () { clearTimeout(timer); hit.remove(); if (away) away(); };
+    }
+    if (!spot.at) return function () {};
+    var g = make('g', { transform: 'translate(' + spot.at[0] + ' ' + spot.at[1] + ')', style: 'cursor:pointer' }, svg);
+    var inner = make('g', {}, g);
+    // pictures only: children this age cannot read. The voice says what each one means.
+    var width = spot.icon.length > 2 ? 92 : 58;
+    make('rect', { x: -width / 2, y: -27, width: width, height: 54, rx: 27, fill: '#fff', stroke: '#1f2a44', 'stroke-width': 3 }, inner);
+    var icon = make('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 29, y: 2 }, inner);
+    icon.textContent = spot.icon;
+    make('title', {}, inner).textContent = label;
+    if (inner.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      inner.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.1)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420 });
+      inner.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-4px)' }], { duration: 900, delay: 420, iterations: Infinity, direction: 'alternate' });
+    }
+    g.onclick = press;
+    // a single button gets the little hand; with two, no hand, so none is suggested
+    var away = spot.hand ? hint(spot.at[0] + 4, spot.at[1] + 30, 0, -10) : null;
+    return function () { g.remove(); if (away) away(); };
+  }
+  function tap(label, id, spot) { return choose([label], id, spot ? [spot] : null); }
+
+  // a little hand that shows the child where to touch the picture, and which way to move
+  function hint(x, y, dx, dy) {
+    var h = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    h.setAttribute('x', x); h.setAttribute('y', y); h.setAttribute('font-size', 34); h.setAttribute('pointer-events', 'none'); h.setAttribute('opacity', 0.6); // see-through, so the thing under it stays visible
+    h.textContent = '👆';
+    svg.appendChild(h);
+    if (h.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      h.animate([{ transform: 'translate(0px,0px)', opacity: .6 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: .6, offset: .75 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 }],
+        { duration: 1300, iterations: Infinity });
+    }
+    return function () { h.remove(); };
+  }
+  function pressButton() { var b = actions.querySelector('button'); if (b) b.click(); }
+
+  // knocking: the child taps the present itself (the button still works too)
+  function knockOn(box, label, id) {
+    var done = tap(label, id, {}), away = hint(196, 196, 0, -12);
+    box.style.cursor = 'pointer';
+    box.onclick = pressButton;
+    return done.then(function () { box.onclick = null; box.style.cursor = 'default'; away(); });
+  }
+
+  // pulling: the child drags the present away from Chamy; answers true if they dragged it
+  function pullOn(scene, x, label, id) {
+    var box = scene.box, done = tap(label, id, {}), taps = 0, away = hint(x, 205, 45, 0), from = null, dragged = false;
+    // the tongue lies over the present: let the touch go through it
+    Array.prototype.forEach.call(svg.querySelectorAll('[class$="-tongue"]'), function (t) { t.style.pointerEvents = 'none'; });
+    box.style.cursor = 'grab';
+    box.style.touchAction = svg.style.touchAction = 'none';
+    function amount(e) { return Math.max(0, Math.min(1, (e.clientX - from) / svg.getScreenCTM().a / 55)); }
+    box.onpointerdown = function (e) {
+      e.preventDefault();
+      from = e.clientX;
+      if (box.setPointerCapture) box.setPointerCapture(e.pointerId);
+      box.style.cursor = 'grabbing';
+      SFX.stretch(); away();
+    };
+    box.onpointermove = function (e) {
+      if (from === null || dragged) return;
+      var f = amount(e);
+      scene.drag(f);
+      if (f >= 1) { dragged = true; pressButton(); }
+    };
+    box.onpointerup = box.onpointercancel = function () {
+      if (from === null || dragged) return;
+      from = null; box.style.cursor = 'grab';
+      scene.drag(0); // let go too early: it springs back
+      if (++taps >= 2) pressButton(); // too hard to drag: tapping twice pulls too
+    };
+    return done.then(function () {
+      box.onpointerdown = box.onpointermove = box.onpointerup = box.onpointercancel = null;
+      box.style.cursor = 'default'; svg.style.touchAction = ''; away();
+      return dragged;
+    });
+  }
 
   /* ---------- the story ---------- */
   // The story is a chain of scenes. Each one returns the name of the next,
@@ -250,18 +372,18 @@
       await s1.enter(); alive(id);
       await say(N, 'Today is Mila’s birthday. Chamy has a present for her. But look, the present is moving!', 'Heute hat Mila Geburtstag. Chamy hat ein Geschenk für sie. Aber schau, das Geschenk bewegt sich!', id);
       await say(N, 'Can you tap the box?', 'Kannst du auf die Schachtel tippen?', id);
-      var tapped = tap('👆 ' + L('Tap the box', 'Auf die Schachtel tippen'), id);
+      var tapped = tap('👆 ' + L('Tap the box', 'Auf die Schachtel tippen'), id, { el: s1.box });
       s1.box.onclick = function () { var b = actions.querySelector('button'); if (b) b.click(); };
       await tapped;
       s1.box.onclick = null;
       await s1.stick(); alive(id);
       await say('Chamy', 'Oops! My tongue!', 'Ups! Meine Zunge!', id);
       await say(N, 'Pull, pull, pull!', 'Zieh, zieh, zieh!', id);
-      await tap('✋ ' + L('Pull!', 'Ziehen!'), id);
-      await s1.pull(); alive(id);
+      var dragged = await pullOn(s1, 224, '✋ ' + L('Pull!', 'Ziehen!'), id);
+      await s1.pull(dragged); alive(id);
       s1.wink();
       await say(N, 'What could be in there? It’s a secret.', 'Was ist da wohl drin? Das ist ein Geheimnis.', id);
-      await tap(L('Go to the party', 'Zur Party'), id);
+      await tap('🎈 ' + L('Go to the party', 'Zur Party'), id, { at: [300, 228], icon: '🎈', hand: true });
       return 'party';
     },
     party: async function (id) {
@@ -271,7 +393,7 @@
       setTimeout(function () { if (id === run) s2.hide(); }, 2200);
       await say(N, 'So many balloons! Chamy is a chameleon. Chamy can hide!', 'So viele Ballons! Chamy ist ein Chamäleon. Chamy kann sich verstecken!', id);
       await say(N, 'Where is Chamy? Can you find the party hat?', 'Wo ist Chamy? Findest du den Partyhut?', id);
-      var found = tap('🎉 ' + L('There is Chamy!', 'Da ist Chamy!'), id);
+      var found = tap('🎉 ' + L('There is Chamy!', 'Da ist Chamy!'), id, { el: svg.querySelector('.s2-move'), wait: 5000 });
       s2.target.onclick = function () { var b = actions.querySelector('button'); if (b) b.click(); };
       await found;
       s2.target.onclick = null;
@@ -295,7 +417,7 @@
       await say(DAD, 'Time for cake!', 'Zeit für den Kuchen!', id);
       await say(N, 'Let’s count the candles.', 'Zählen wir die Kerzen.', id);
       for (var c = 0; c < 5; c++) {
-        await tap('🕯️ ' + (c + 1), id);
+        await tap('🕯️ ' + (c + 1), id, { el: svg.querySelectorAll('.s3-candle')[c] });
         s3.count(c + 1); SFX.light();
         await say(ALL, count[c] + '!', count[c] + '!', id);
       }
@@ -322,7 +444,7 @@
       } else {
         await say(N, 'What should Chamy do now? Blow out the candles, or sing and wait?', 'Was soll Chamy jetzt tun? Die Kerzen ausblasen oder mitsingen und warten?', id);
       }
-      return await choose(labels, id) === 0 ? 'blow' : 'wait';
+      return await choose(labels, id, [{ at: [101, 230], icon: '🌬️🎂' }, { at: [299, 230], icon: '🎵⏳' }]) === 0 ? 'blow' : 'wait';
     },
     blow: async function (id, st) {
       st.sawBlow = true;
@@ -336,9 +458,9 @@
       if (!st.sawBlow && !st.askedOther) {
         st.askedOther = true;
         await say(N, 'Would you like to see the other way?', 'Magst du auch den anderen Weg sehen?', id);
-        if (await choose([L('Yes, the other way', 'Ja, den anderen Weg'), L('Go on', 'Weiter')], id) === 0) return 'blow';
+        if (await choose(['🔁 ' + L('Yes, the other way', 'Ja, den anderen Weg'), L('Go on', 'Weiter') + ' ➜'], id, [{ at: [110, 230], icon: '🔁' }, { at: [320, 230], icon: '➡️' }]) === 0) return 'blow';
       }
-      await tap(L('Go on', 'Weiter'), id);
+      await tap(L('Go on', 'Weiter') + ' ➜', id, { at: [320, 228], icon: '➡️', hand: true });
       return 'guess';
     },
     guess: async function (id) {
@@ -346,7 +468,7 @@
       var s6 = window.ChamyScene6(svg, SFX);
       s6.show();
       await say(N, 'What is inside? A ball, a fish or a frog?', 'Was ist da drin? Ein Ball, ein Fisch oder ein Frosch?', id);
-      var guessed = choose(['⚽ ' + L('Ball', 'Ball'), '🐟 ' + L('Fish', 'Fisch'), '🐸 ' + L('Frog', 'Frosch')], id);
+      var guessed = choose(['⚽ ' + L('Ball', 'Ball'), '🐟 ' + L('Fish', 'Fisch'), '🐸 ' + L('Frog', 'Frosch')], id, [{}, {}, {}]);
       s6.bubbles.forEach(function (b, i) { b.onclick = function () { var btn = actions.querySelectorAll('button')[i]; if (btn) btn.click(); }; });
       var n = await guessed;
       s6.bubbles.forEach(function (b) { b.onclick = null; });
@@ -354,8 +476,8 @@
       await say(N, 'Maybe! Let’s see.', 'Vielleicht! Schauen wir mal.', id);
       await s6.stick(); alive(id);
       await say('Chamy', 'Not again!', 'Nicht schon wieder!', id);
-      await tap('✋ ' + L('Pull!', 'Ziehen!'), id);
-      await s6.pull(); alive(id);
+      var dragged = await pullOn(s6, 192, '✋ ' + L('Pull!', 'Ziehen!'), id);
+      await s6.pull(dragged); alive(id);
       s6.give();
       await say('Chamy', 'Here you are, Mila.', 'Für dich, Mila.', id);
       s6.thanks();
@@ -367,18 +489,16 @@
       // 5. three knocks (animated, see story-scene7.js)
       var s7 = window.ChamyScene7(svg, SFX);
       await say(N, 'Knock three times on the lid.', 'Klopf dreimal auf den Deckel.', id);
-      await tap('✊ ' + L('Knock', 'Klopfen') + ' 1', id);
+      await knockOn(s7.box, '✊ ' + L('Knock', 'Klopfen') + ' 1', id);
       s7.knock(); await say(ALL, count[0] + '!', count[0] + '!', id);
       s7.peek(); await sleep(900, id);
       await say('Mila', 'I saw an eye!', 'Ich habe ein Auge gesehen!', id);
-      await tap('✊ ' + L('Knock', 'Klopfen') + ' 2', id);
+      await knockOn(s7.box, '✊ ' + L('Knock', 'Klopfen') + ' 2', id);
       s7.knock(); await say(ALL, count[1] + '!', count[1] + '!', id);
-      await s7.sneak(); alive(id);
-      await say(N, 'Oh no, the tongue! Say it: Stop, tongue!', 'Oh nein, die Zunge! Sag: Stopp, Zunge!', id);
-      await tap('🛑 ' + L('Stop, tongue!', 'Stopp, Zunge!'), id);
-      await s7.stop(); alive(id);
+      await sleep(700, id);
+      s7.croak(); // something answers from inside
       await say(N, 'Ribbit!', 'Quak!', id);
-      await tap('✊ ' + L('Knock', 'Klopfen') + ' 3', id);
+      await knockOn(s7.box, '✊ ' + L('Knock', 'Klopfen') + ' 3', id);
       s7.knock(); await say(ALL, count[2] + '!', count[2] + '!', id);
       s7.jump(); await sleep(1400, id);
       await say('Mila', 'A frog! On your hat!', 'Ein Frosch! Auf deinem Hut!', id);
@@ -393,18 +513,18 @@
       s8.want();
       await say('Chamy', 'I want a turn too.', 'Ich möchte auch mal.', id);
       await say(N, 'That’s okay. What could Chamy say?', 'Das ist okay. Was kann Chamy sagen?', id);
-      await tap('💬 ' + L('May I have a turn?', 'Darf ich auch mal?'), id);
+      await tap('💬 ' + L('May I have a turn?', 'Darf ich auch mal?'), id, { at: [112, 32], icon: '💬', hand: true });
       s8.ask();
       await say('Chamy', 'Mila, may I have a turn?', 'Mila, darf ich auch mal?', id);
       s8.agree();
       await say('Mila', 'Yes! Three hops, then it’s your turn.', 'Ja! Drei Hüpfer, dann bist du dran.', id);
       await say(N, 'Count with Chamy.', 'Zähl mit Chamy.', id);
-      await tap('🐸 1', id);
+      await tap('🐸 1', id, { el: svg.querySelector('.s8-frog') });
       s8.hop(1);
       await say('Chamy', count[0] + '!', count[0] + '!', id);
       s8.resist();
       await say(N, 'Chamy would like to grab the frog. But Chamy waits.', 'Chamy möchte den Frosch am liebsten nehmen. Aber Chamy wartet.', id);
-      await tap('🐸 2', id);
+      await tap('🐸 2', id, { el: svg.querySelector('.s8-frog') });
       s8.hop(2);
       await say('Chamy', count[1] + '!', count[1] + '!', id);
       s8.stall();
@@ -413,7 +533,7 @@
       await say(N, 'Waiting is hard. Breathe out slowly with Chamy.', 'Warten ist schwer. Puste mit Chamy ganz langsam aus.', id);
       s8.breathe();
       await sleep(5000, id);
-      await tap('🐸 3', id);
+      await tap('🐸 3', id, { el: svg.querySelector('.s8-frog') });
       s8.hop(3);
       await say('Chamy', count[2] + '!', count[2] + '!', id);
       await say('Mila', 'Your turn, Chamy!', 'Du bist dran, Chamy!', id);
@@ -453,7 +573,7 @@
     await say(N, 'How does Mila feel?', 'Wie fühlt sich Mila?', id);
     await sleep(1200, id);
     await say(N, 'Mila is sad. Why, do you think?', 'Mila ist traurig. Was glaubst du, warum?', id);
-    await tap(L('I said why · go on', 'Gesagt · weiter'), id);
+    await tap('💬 ' + L('I said why · go on', 'Gesagt · weiter'), id, { at: [200, 228], icon: '💬', hand: true });
     s4.wideShot(); await sleep(1100, id);
     s4.wishLost();
     await say('Mila', 'It’s my birthday. I wanted to blow and make my wish.', 'Ich habe Geburtstag. Ich wollte pusten und mir etwas wünschen.', id);

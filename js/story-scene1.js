@@ -292,17 +292,29 @@
         await wait(900); // let the giggle finish before Chamy speaks
       },
       // the child pulls: everything stretches, then lets go
-      pull: async function () {
-        var stretch = { duration: 900, fill: 'forwards', easing: 'cubic-bezier(.3,0,.3,1)' };
-        lid(1, 900); lid(2, 900);
-        var a = anim(box, [{ transform: 'translateX(0) scale(1,1)' }, { transform: 'translateX(58px) scale(1.14,.9)' }], stretch);
-        var b = anim(react, [{ transform: 'rotate(0)' }, { transform: 'rotate(-9deg) scale(1.04,.96)' }], stretch);
-        sfx.stretch();
-        hitAt = 0;
-        tween(900, out, function (v) { bend = 22 - 20 * v; }); // pulled tight
-        await wait(960);
-        if (!alive()) return;
-        a.cancel(); b.cancel();
+      // while the child drags: f goes from 0 (resting) to 1 (pulled tight)
+      drag: function (f) {
+        box.style.transition = react.style.transition = f ? 'none' : 'transform .25s';
+        box.style.transform = f ? 'translateX(' + 58 * f + 'px) scale(' + (1 + .14 * f) + ',' + (1 - .1 * f) + ')' : '';
+        react.style.transform = f ? 'rotate(' + -9 * f + 'deg) scale(' + (1 + .04 * f) + ',' + (1 - .04 * f) + ')' : '';
+        bend = 22 - 20 * f;
+      },
+      pull: async function (dragged) {
+        if (dragged) { // the child has already stretched it
+          box.style.transform = react.style.transform = '';
+          hitAt = 0;
+        } else {
+          var stretch = { duration: 900, fill: 'forwards', easing: 'cubic-bezier(.3,0,.3,1)' };
+          lid(1, 900); lid(2, 900);
+          var a = anim(box, [{ transform: 'translateX(0) scale(1,1)' }, { transform: 'translateX(58px) scale(1.14,.9)' }], stretch);
+          var b = anim(react, [{ transform: 'rotate(0)' }, { transform: 'rotate(-9deg) scale(1.04,.96)' }], stretch);
+          sfx.stretch();
+          hitAt = 0;
+          tween(900, out, function (v) { bend = 22 - 20 * v; }); // pulled tight
+          await wait(960);
+          if (!alive()) return;
+          a.cancel(); b.cancel();
+        }
         sfx.pop();
         tween(280, function (k) { return k * k; }, function (v) { reach = 1 - v; bend = 2 - 40 * Math.sin(v * Math.PI); }).then(function () {
           openMouth(1, .1, 160); setTimeout(function () { mouth.style.display = 'none'; }, calm ? 1 : 170);

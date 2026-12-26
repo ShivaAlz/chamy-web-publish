@@ -98,7 +98,7 @@
     })();
 
     // the tongue: reach 0 (in the mouth) .. 1 (on the present); sag bends the middle
-    var reach = 0, sag = 0;
+    var reach = 0, sag = 0, pulled = 0; // pulled: how far the child has dragged the present
     var mouth = $('.s6-mouth'), root = $('.s6-root');
     function openMouth(on) {
       if (on) { mouth.style.display = ''; mouth.getBoundingClientRect(); mouth.style.transform = 'scaleY(1)'; return; }
@@ -110,7 +110,7 @@
       pt.x = 170; pt.y = 212;
       var m = root.getScreenCTM(), o = svg.getScreenCTM();
       var at = m && o ? pt.matrixTransform(o.inverse().multiply(m)) : { x: 105, y: 165 };
-      var ax = at.x, ay = at.y, bx = 178, by = 188;
+      var ax = at.x, ay = at.y, bx = 178 + pulled, by = 188;
       var ex = ax + (bx - ax) * reach, ey = ay + (by - ay) * reach;
       window.ChamyTongue.draw(svg, 's6', at, { x: ex, y: ey }, sag);
     }
@@ -147,6 +147,13 @@
     mila.face('happy'); mila.lean(-8); look(14, 7);
     return {
       bubbles: bubbles,
+      box: box,
+      drag: function (f) {
+        box.style.transition = f ? 'none' : 'transform .25s';
+        box.style.transform = f ? 'translateX(' + 45 * f + 'px) scale(' + (1 + .14 * f) + ',' + (1 - .1 * f) + ')' : '';
+        react.style.transform = f ? 'rotate(' + -10 * f + 'deg) scale(1.04,.96)' : '';
+        pulled = 45 * f; sag = 18 - 18 * f; drawTongue();
+      },
       // the three guesses pop up one after the other
       show: function () {
         bubbles.forEach(function (b, i) {
@@ -189,17 +196,20 @@
         look(15, 8, -15, 8); react.style.transform = '';
       },
       // the child pulls: stretch, then it lets go
-      pull: async function () {
-        sfx.stretch(); lids(1, 500);
-        react.style.transform = 'rotate(-10deg) scale(1.04,.96)';
-        anim(box, [{ transform: 'translateX(0) scale(1,1)' }, { transform: 'translateX(-12px) scale(1.14,.9)' }], { duration: 700, fill: 'forwards' });
-        await tween(700, function (k) { sag = 18 - 18 * k; });
-        await wait(120);
-        if (!alive()) return;
-        box.getAnimations().forEach(function (a) { a.cancel(); });
+      pull: async function (dragged) {
+        if (dragged) box.style.transform = '';
+        else {
+          sfx.stretch(); lids(1, 500);
+          react.style.transform = 'rotate(-10deg) scale(1.04,.96)';
+          anim(box, [{ transform: 'translateX(0) scale(1,1)' }, { transform: 'translateX(-12px) scale(1.14,.9)' }], { duration: 700, fill: 'forwards' });
+          await tween(700, function (k) { sag = 18 - 18 * k; });
+          await wait(120);
+          if (!alive()) return;
+          box.getAnimations().forEach(function (a) { a.cancel(); });
+        }
         sfx.pop(); sparkles(188, 180);
         await tween(240, function (k) { reach = 1 - k; });
-        tongue.style.display = 'none';
+        tongue.style.display = 'none'; pulled = 0;
         openMouth(false);
         react.style.transform = ''; lids(0, 150); look(10, 6);
         anim(box, [{ transform: 'rotate(-12deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(0)' }], { duration: 600 });
