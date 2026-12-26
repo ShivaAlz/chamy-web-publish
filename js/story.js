@@ -195,18 +195,27 @@
     return function () { on = false; shape(who, 0); };
   }
   function chatter(t) { return Math.max(0, Math.sin(t * 17) * 0.45 + Math.sin(t * 6.3) * 0.25 + 0.3); }
+  // iPhone only lets sound start from a touch. An element that was started by a touch once
+  // may play again later, so every line goes through this one element.
+  var mouthpiece = new Audio(), finishLine = null;
   function playClip(name, who, id) {
     var url = BASE + 'assets/story/audio/' + name + '.mp3';
     return envelope(url).then(function (env) {
       alive(id);
       return new Promise(function (res) {
-        var a = clip = new Audio(url);
+        if (finishLine) finishLine();
+        var a = clip = mouthpiece;
+        a.src = url;
         var stop = lipSync(who, function (t) {
           if (a.paused) return 0;
           return env ? env[Math.floor(a.currentTime / 0.04)] || 0 : chatter(t);
         });
-        a.onended = a.onerror = function () { stop(); res(); };
-        var p = a.play(); if (p) p.catch(function () { stop(); res(); });
+        function done() { finishLine = null; a.onended = a.onerror = null; stop(); res(); }
+        finishLine = done;
+        a.onended = a.onerror = done;
+        var p = a.play();
+        // a refused line still stays on screen long enough to be read
+        if (p) p.catch(function (e) { if (e.name !== 'AbortError') setTimeout(done, 900 + name.length * 45); });
       });
     }).then(function () { return sleep(350, id); });
   }
@@ -612,6 +621,28 @@
     await sleep(1700, id);
   }
 
+  // Called from the touch that opens the story: start and stop each sound once
+  var unlocked = false;
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    function prime(a) { var p = a.play(); if (p) p.catch(function () {}); a.pause(); }
+    mouthpiece.src = BASE + 'assets/story/sfx/light.mp3';
+    prime(mouthpiece);
+    Object.keys(SFX).forEach(function (name) {
+      if (!clips[name]) clips[name] = new Audio(BASE + 'assets/story/sfx/' + name + '.mp3');
+      prime(clips[name]);
+    });
+    Object.keys(LEVEL).forEach(function (name) {
+      if (tracks[name]) return;
+      var t = tracks[name] = new Audio(BASE + 'assets/story/music/' + name + '.mp3');
+      t.loop = true;
+      route(t);
+      prime(t);
+    });
+    if (ac && ac.state === 'suspended') ac.resume();
+  }
+
   /* ---------- open and close ---------- */
   function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); if (clip) clip.pause(); }
   function start(at) {
@@ -633,6 +664,7 @@
     opener = e.currentTarget;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC && !ac) ac = new AC();
+    unlock();
     player.hidden = false; document.body.classList.add('st-lock');
     start();
   });
