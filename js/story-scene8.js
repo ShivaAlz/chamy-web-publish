@@ -19,7 +19,10 @@
     }
     // same colour change as in the other scenes: the yellow drawing fades in over the green one
     var colour = '<defs>' + mask('s8-in', '<rect class="s8-new" x="-40" y="-40" width="380" height="430" fill="#fff" opacity="0"/>') + '</defs>' +
-      '<g mask="url(#s8-in)"><image href="' + BASE + 'assets/story/chamy-happy.webp" width="300" height="350"/>' + lid(112, 131) + lid(229, 128) + '</g>';
+      '<g mask="url(#s8-in)"><image href="' + BASE + 'assets/story/chamy-happy.webp" width="300" height="350"/>' + lid(112, 131) + lid(229, 128) +
+      // the yellow drawing has its own, painted smile: these open it wider while Chamy talks
+      '<path class="lips" data-face="happy" fill="#933c10" stroke="#933c10" stroke-width="4" stroke-linejoin="round" style="display:none"/>' +
+      '<path class="lips" data-face="happy-tongue" fill="#f47352" style="display:none"/></g>';
     var key = '<g transform="translate(20 -22)"><g class="s8-key" style="transform-origin:0px 0px;transform-box:fill-box"><path d="M0 0h9" stroke="#b98a10" stroke-width="4"/>' +
       '<circle cx="14" cy="-6" r="6" fill="none" stroke="#FFC928" stroke-width="4"/><circle cx="14" cy="6" r="6" fill="none" stroke="#FFC928" stroke-width="4"/></g></g>';
     // the breathing mouth: a skin patch hides the drawn smile while the mouth is round

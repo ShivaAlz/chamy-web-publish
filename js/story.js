@@ -176,8 +176,11 @@
       var wide = svg.querySelector('.s1-mouth'), busy = wide && wide.style.display !== 'none';
       svg.querySelectorAll('.lips').forEach(function (p) {
         p.style.display = k > 0.08 && !busy ? '' : 'none';
-        p.setAttribute('d', p.getAttribute('data-face') === 'shy'
+        var face = p.getAttribute('data-face'), low = 250 + k * 75; // how far the yellow mouth drops
+        p.setAttribute('d', face === 'shy'
           ? 'M168 178Q188 197 208 178Q188 ' + (197 + k * 30).toFixed(1) + ' 168 178Z'
+          : face === 'happy' ? 'M130 167Q171 186 212 167Q171 ' + low.toFixed(1) + ' 130 167Z'
+          : face === 'happy-tongue' ? 'M150 ' + (167 + (low - 167) * .36).toFixed(1) + 'Q171 ' + (167 + (low - 167) * .22).toFixed(1) + ' 192 ' + (167 + (low - 167) * .36).toFixed(1) + 'Q171 ' + (167 + (low - 167) * .62).toFixed(1) + ' 150 ' + (167 + (low - 167) * .36).toFixed(1) + 'Z'
           : 'M123 175Q171 221 219 175Q171 ' + (221 + k * 52).toFixed(1) + ' 123 175Z');
       });
     } else {
@@ -771,14 +774,18 @@
     state.shown = null;
     start(NEXT[current]);
   });
-  card.querySelector('.st-open').addEventListener('click', function (e) {
+  function openStory(e) {
     opener = e.currentTarget;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC && !ac) ac = new AC();
     unlock();
     player.hidden = false; document.body.classList.add('st-lock');
     start();
-  });
+  }
+  card.querySelector('.st-open').addEventListener('click', openStory);
+  // the same from the button next to the headline
+  var heroPlay = document.querySelector('.hero-play');
+  if (heroPlay) heroPlay.addEventListener('click', openStory);
   player.querySelector('.st-close').addEventListener('click', close);
   muteBtn.addEventListener('click', function () {
     muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊';
