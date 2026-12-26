@@ -473,7 +473,9 @@
         st.s3.ask();
         await say(N, 'What should Chamy do? Blow out the candles, or sing and wait?', 'Was soll Chamy tun? Die Kerzen ausblasen oder mitsingen und warten?', id);
       } else {
-        await say(N, 'What should Chamy do now? Blow out the candles, or sing and wait?', 'Was soll Chamy jetzt tun? Die Kerzen ausblasen oder mitsingen und warten?', id);
+        await say(N, 'The candles are burning again. What can Chamy do now?', 'Die Kerzen brennen wieder. Was kann Chamy jetzt tun?', id);
+        await choose([labels[1]], id, [{ at: [200, 230], icon: '🎵⏳', hand: true }]);
+        return 'wait';
       }
       return await choose(labels, id, [{ at: [101, 230], icon: '🌬️🎂' }, { at: [299, 230], icon: '🎵⏳' }]) === 0 ? 'blow' : 'wait';
     },
@@ -575,7 +577,7 @@
 
       // end: a question for a conversation away from the screen
       music(null);
-      await say(N, 'And you? When did you feel happy today?', 'Und du? Wann warst du heute fröhlich?', id);
+      await say(N, 'And you? When did you wait for your turn today?', 'Und du? Wann hast du heute gewartet, bis du dran warst?', id);
       var end = await choose([L('Close', 'Schließen'), L('Play again', 'Noch einmal')], id);
       if (end === 0) close(); else start();
     }

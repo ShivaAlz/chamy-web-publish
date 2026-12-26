@@ -131,6 +131,21 @@
     }
   };
 
+  // the quiet party room behind every indoor scene: a window and a few presents, nothing moves
+  function present(x, y, w, h, fill, band) {
+    var m = x + w / 2;
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4" fill="' + fill + '" ' + O + '/>' +
+      '<rect x="' + (m - 3.5) + '" y="' + y + '" width="7" height="' + h + '" fill="' + band + '"/>' +
+      '<path d="M' + m + ' ' + y + 'c-14 -16 -20 4 0 0c20 4 14 -16 0 0" fill="' + band + '" ' + O + '/>';
+  }
+  window.ChamyRoom = '<g class="room">' +
+    '<rect x="166" y="58" width="68" height="62" rx="9" fill="#cfeaf6" stroke="#d3a875" stroke-width="5"/>' +
+    '<path d="M200 60V118M168 89H232" stroke="#d3a875" stroke-width="3"/>' +
+    '<path d="M175 80q6 -8 13 -2q9 -4 10 6h-25z" fill="#fff"/><rect x="160" y="119" width="80" height="7" rx="3" fill="#d3a875"/>' +
+    present(-74, 184, 40, 34, '#F5998C', '#fff') + present(-36, 198, 26, 20, '#C9A6E8', '#FFC928') +
+    present(424, 188, 34, 30, '#FFC928', '#E8604C') + present(461, 200, 24, 18, '#6DC3E3', '#fff') +
+    '</g>';
+
   /* ---------- the scene ---------- */
   // x, y, radius, colour: the same colours as Chamy's dots
   var BALLOONS = [
@@ -152,7 +167,7 @@
         '<ellipse cx="' + (x - r * .38) + '" cy="' + (y - r * .5) + '" rx="' + r * .18 + '" ry="' + r * .3 + '" fill="#fff" opacity=".55"/></g></g>';
     }).join('');
     var eye = window.ChamyEye;
-    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags + balloons +
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + window.ChamyRoom + flags + balloons +
       '<ellipse class="s2-shadow" cx="182" cy="220" rx="50" ry="7" fill="#000" opacity=".12" style="transform-origin:182px 220px"/>' +
       '<g class="s2-move"><g transform="translate(112 62) scale(.46)"><g class="s2-react" style="transform-origin:160px 340px;cursor:pointer"><g class="s2-breathe" style="transform-origin:160px 340px">' +
       '<image href="' + BASE + 'assets/story/chamy-calm.webp" width="300" height="350"/>' +

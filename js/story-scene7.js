@@ -33,7 +33,7 @@
     }).join('');
     // the garland goes on past the picture, for screens that are wider than it
     flags += [-400, 400].map(function (dx) { return '<g transform="translate(' + dx + ' 0)">' + flags + '</g>'; }).join('');
-    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags +
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + window.ChamyRoom + flags +
       // rug
       '<ellipse cx="200" cy="232" rx="185" ry="22" fill="#e3b7a0" opacity=".55"/>';
   }

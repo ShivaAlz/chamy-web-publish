@@ -35,7 +35,7 @@
         '<circle class="s6-ring" r="29" fill="#fff" stroke="#1f2a44" stroke-width="2"/>' + t + '</g></g></g>';
     }).join('');
     var eye = window.ChamyEye;
-    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags +
+    return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + window.ChamyRoom + flags +
       '<ellipse cx="200" cy="232" rx="185" ry="22" fill="#e3b7a0" opacity=".55"/>' +
       '<ellipse cx="96" cy="220" rx="52" ry="7" fill="#000" opacity=".12"/>' +
       '<g class="s6-move"><g transform="translate(24 62) scale(.46)"><g class="s6-react" style="transform-origin:160px 340px;transition:transform .6s ' + SPRING + '"><g class="s6-breathe" style="transform-origin:160px 340px">' +

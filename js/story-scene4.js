@@ -52,7 +52,7 @@
       mask('s4-in', '<circle class="s4-wipe" cx="170" cy="250" r="0" fill="url(#s4-white)"/>') +
       mask('s4-out', '<rect x="-40" y="-40" width="380" height="430" fill="#fff"/><circle class="s4-wipe" cx="170" cy="250" r="0" fill="url(#s4-black)"/>') + '</defs>';
     return '<rect x="-800" y="-900" width="2000" height="2100" fill="#fbefd9"/><g class="s4-cam" style="transform-origin:0 0;transition:transform 1.3s cubic-bezier(.4,0,.2,1)">' +
-      '<rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + flags +
+      '<rect x="-800" y="215" width="2000" height="1000" fill="#e8d3b4"/>' + window.ChamyRoom + flags +
       '<ellipse cx="96" cy="220" rx="52" ry="7" fill="#000" opacity=".12"/>' +
       '<g class="s4-move"><g transform="translate(24 62) scale(.46)"><g class="s4-react" style="transform-origin:160px 340px;transition:transform .7s ' + SPRING + '"><g class="s4-breathe" style="transform-origin:160px 340px">' +
       masks + '<g mask="url(#s4-out)"><image href="' + BASE + 'assets/story/chamy-calm.webp" width="300" height="350"/>' +
