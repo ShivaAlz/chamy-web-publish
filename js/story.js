@@ -1,0 +1,528 @@
+// Interactive story "Mila's Birthday" (prototype, story v9). English and German.
+// Starts only on click. Stores and sends nothing about the child.
+(function () {
+  'use strict';
+  var DE = document.documentElement.lang === 'de';
+  var BASE = document.documentElement.getAttribute('data-base') || '';
+  var grid = document.querySelector('#stories .story-grid');
+  if (!grid) return;
+
+  function L(en, de) { return DE ? de : en; }
+
+  /* ---------- card in the Stories section ---------- */
+  var card = document.createElement('article');
+  card.className = 'clay story';
+  card.style.setProperty('--c', '#C9A6E8');
+  card.innerHTML =
+    '<div class="cover"><span class="ico" aria-hidden="true">🎂</span></div><div class="body">' +
+    '<h3>' + L('Mila’s birthday', 'Milas Geburtstag') + '</h3>' +
+    '<p>' + L('Someone else’s big moment: waiting, asking and taking turns.', 'Der große Moment von jemand anderem: warten, fragen, sich abwechseln.') + '</p>' +
+    '<button type="button" class="clay-btn primary st-open">▶ ' + L('Play prototype', 'Prototyp spielen') + '</button></div>';
+  grid.insertBefore(card, grid.firstChild);
+
+  /* ---------- player ---------- */
+  var player = document.createElement('div');
+  player.className = 'st-overlay';
+  player.hidden = true;
+  player.setAttribute('role', 'dialog');
+  player.setAttribute('aria-modal', 'true');
+  player.setAttribute('aria-label', L('Story: Mila’s birthday', 'Geschichte: Milas Geburtstag'));
+  player.innerHTML =
+    '<div class="st-box"><div class="st-bar"><span class="st-note">' + L('Prototype · temporary drawings and computer voice', 'Prototyp · vorläufige Bilder und Computerstimme') + '</span>' +
+    '<button type="button" class="st-skip">' + L('Next scene', 'Nächste Szene') + ' ⏭</button>' +
+    '<button type="button" class="st-mute" aria-pressed="false">🔊</button><button type="button" class="st-close" aria-label="' + L('Close', 'Schließen') + '">✕</button></div>' +
+    '<svg class="st-stage" viewBox="0 0 400 260" aria-hidden="true"></svg>' +
+    '<p class="st-caption" aria-live="polite"></p><div class="st-actions"></div></div>';
+  document.body.appendChild(player);
+  var svg = player.querySelector('.st-stage');
+  var caption = player.querySelector('.st-caption');
+  var actions = player.querySelector('.st-actions');
+  var muteBtn = player.querySelector('.st-mute');
+  var skipBtn = player.querySelector('.st-skip');
+  var muted = false, run = 0, opener = null, ac = null;
+
+  /* ---------- sound and voice ---------- */
+  function tone(freqs, step, type) {
+    if (muted || !ac) return;
+    freqs.forEach(function (f, i) {
+      var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * (step || 0.12);
+      o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.25);
+    });
+  }
+  var SFX = {
+    boing: function () { tone([180, 320, 240], 0.08, 'triangle'); },
+    plop: function () { tone([420, 160], 0.07); },
+    pop: function () { tone([660, 740, 880], 0.14, 'square'); },
+    knock: function () { tone([120], 0.1, 'square'); },
+    giggle: function () {},
+    laugh: function () {},
+    cheer: function () { tone([523, 659, 784], 0.12); },
+    light: function () { tone([660], 0.1); },
+    sparkle: function () { tone([880, 1175], 0.08); },
+    door: function () { tone([660, 523], 0.3); },
+    wind: function () { tone([120, 120, 120], 0.3, 'square'); },
+    ribbit: function () { tone([150, 130, 170], 0.09, 'sawtooth'); },
+    whoosh: function () { tone([500, 380, 260, 180], 0.05, 'triangle'); },
+    hop: function () { tone([300, 600], 0.09); },
+    stretch: function () { tone([200, 240, 290, 350, 420, 500], 0.14, 'triangle'); },
+    calm: function () { tone([392, 330], 0.18); },
+    happy: function () { tone([523, 659, 784], 0.12); },
+    shy: function () { tone([440, 370, 311], 0.2); }
+  };
+
+  // Recorded effects (assets/story/sfx); the beeps above are only the fallback if a file is missing
+  var clips = {};
+  Object.keys(SFX).forEach(function (name) {
+    var beep = SFX[name];
+    SFX[name] = function () {
+      if (muted) return;
+      var sound = clips[name] || (clips[name] = new Audio(BASE + 'assets/story/sfx/' + name + '.mp3'));
+      sound.volume = 0.45; // quieter than the voices
+      sound.currentTime = 0;
+      var playing = sound.play();
+      if (playing) playing.catch(function (e) { if (e.name === 'NotSupportedError') beep(); });
+    };
+  });
+
+  // Background music: very quiet, quieter still while someone speaks, and silent
+  // during decisions, explanations and feelings (no music() = silence)
+  var LEVEL = { calm: 0.16, party: 0.13 };
+  var SCENE_MUSIC = { door: 'calm', party: 'party', candles: 'party', guess: 'party', knock: 'party', turn: 'calm' };
+  var tracks = {}, playing = null, speaking = false, line = 0, fader = null;
+  function music(name) {
+    playing = name || null;
+    if (playing && !muted) {
+      var t = tracks[playing];
+      if (!t) {
+        t = tracks[playing] = new Audio(BASE + 'assets/story/music/' + playing + '.mp3');
+        t.loop = true; t.volume = 0;
+      }
+      var p = t.play(); if (p) p.catch(function () {});
+    }
+    if (!fader) fader = setInterval(fade, 60);
+  }
+  // moves every track one small step towards the volume it should have now
+  function fade() {
+    var busy = false;
+    Object.keys(tracks).forEach(function (name) {
+      var t = tracks[name];
+      var goal = name === playing && !muted ? LEVEL[name] * (speaking ? 0.35 : 1) : 0;
+      var next = t.volume + Math.max(-0.015, Math.min(0.008, goal - t.volume));
+      t.volume = Math.max(0, Math.min(1, next));
+      if (goal === 0 && t.volume < 0.005) t.pause(); else busy = true;
+    });
+    if (!busy) { clearInterval(fader); fader = null; }
+  }
+  function quietNow() { playing = null; Object.keys(tracks).forEach(function (n) { tracks[n].pause(); tracks[n].volume = 0; }); }
+
+  var STOP = {};
+  function alive(id) { if (id !== run) throw STOP; }
+  function sleep(ms, id) { return new Promise(function (r) { setTimeout(r, ms); }).then(function () { alive(id); }); }
+  function voice() {
+    var list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    var p = DE ? 'de' : 'en';
+    // the browser's first voice is often the most robotic one: prefer natural voices
+    function score(v) {
+      return (/natural/i.test(v.name) ? 8 : 0) + (/google/i.test(v.name) ? 4 : 0) +
+        (/aria|jenny|ana|sonia|libby|female|zira|hazel|susan|hedda|katja|amala/i.test(v.name) ? 2 : 0) + (v.lang === 'en-US' || v.lang === 'de-DE' ? 1 : 0);
+    }
+    return list.filter(function (v) { return v.lang.indexOf(p) === 0; }).sort(function (x, y) { return score(y) - score(x); })[0];
+  }
+  // Recorded lines (assets/story/audio) are used when they exist; otherwise the browser voice
+  var recorded = [], clip = null;
+  if (!DE) fetch(BASE + 'assets/story/audio/index.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { recorded = l; }).catch(function () {});
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
+  // loudness of a clip in 40 ms steps (0..1), so the mouth follows the voice
+  function envelope(url) {
+    if (!ac) return Promise.resolve(null);
+    return fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return ac.decodeAudioData(b); }).then(function (buf) {
+      var d = buf.getChannelData(0), n = Math.floor(buf.sampleRate * 0.04), out = [], max = 0.001;
+      for (var i = 0; i < d.length; i += n) {
+        var sum = 0; for (var j = i; j < i + n && j < d.length; j++) sum += d[j] * d[j];
+        var v = Math.sqrt(sum / n); out.push(v); if (v > max) max = v;
+      }
+      return out.map(function (v) { return Math.min(1, v / max * 1.6); });
+    }).catch(function () { return null; });
+  }
+  function shape(who, k) {
+    if (who === 'Chamy') {
+      // not while the tongue has the mouth wide open (scene 1)
+      var wide = svg.querySelector('.s1-mouth'), busy = wide && wide.style.display !== 'none';
+      svg.querySelectorAll('.lips').forEach(function (p) {
+        p.style.display = k > 0.08 && !busy ? '' : 'none';
+        p.setAttribute('d', p.getAttribute('data-face') === 'shy'
+          ? 'M168 178Q188 197 208 178Q188 ' + (197 + k * 30).toFixed(1) + ' 168 178Z'
+          : 'M123 175Q171 221 219 175Q171 ' + (221 + k * 52).toFixed(1) + ' 123 175Z');
+      });
+    } else {
+      svg.querySelectorAll('.m-talk').forEach(function (m) { m.style.transform = k > 0.08 ? 'scaleY(' + (1 + k * 0.9).toFixed(2) + ')' : ''; });
+    }
+  }
+  // moves the speaker's mouth until the returned function is called
+  function lipSync(who, level) {
+    if (who !== 'Chamy' && who !== 'Mila' && who !== ALL) return function () {};
+    var on = true, k = 0, t0 = performance.now(), mine = run;
+    (function step() {
+      if (!on || mine !== run) return;
+      var target = level((performance.now() - t0) / 1000);
+      k += (target - k) * 0.55;
+      shape(who, k);
+      requestAnimationFrame(step);
+    })();
+    return function () { on = false; shape(who, 0); };
+  }
+  function chatter(t) { return Math.max(0, Math.sin(t * 17) * 0.45 + Math.sin(t * 6.3) * 0.25 + 0.3); }
+  function playClip(name, who, id) {
+    var url = BASE + 'assets/story/audio/' + name + '.mp3';
+    return envelope(url).then(function (env) {
+      alive(id);
+      return new Promise(function (res) {
+        var a = clip = new Audio(url);
+        var stop = lipSync(who, function (t) {
+          if (a.paused) return 0;
+          return env ? env[Math.floor(a.currentTime / 0.04)] || 0 : chatter(t);
+        });
+        a.onended = a.onerror = function () { stop(); res(); };
+        var p = a.play(); if (p) p.catch(function () { stop(); res(); });
+      });
+    }).then(function () { return sleep(350, id); });
+  }
+
+  // Shows one line and reads it aloud; waits for the voice, or reading time if there is none
+  function say(who, en, de, id) {
+    var mine = ++line;
+    speaking = true;
+    return speak(who, en, de, id).finally(function () { if (mine === line) speaking = false; });
+  }
+  function speak(who, en, de, id) {
+    alive(id);
+    var text = L(en, de);
+    caption.innerHTML = '';
+    if (who) { var b = document.createElement('b'); b.textContent = who + ': '; caption.appendChild(b); }
+    caption.appendChild(document.createTextNode(text));
+    var min = 900 + text.length * 45;
+    // the same words can have their own recording for one speaker, e.g. Chamy counting
+    var clip = who && recorded.indexOf(slug(who) + '--' + slug(text)) >= 0 ? slug(who) + '--' + slug(text) : slug(text);
+    if (!muted && recorded.indexOf(clip) >= 0) return playClip(clip, who, id);
+    if (muted || !window.speechSynthesis || !voice()) return sleep(min + 500, id);
+    var spoken = new Promise(function (res) {
+      var u = new SpeechSynthesisUtterance(text);
+      u.voice = voice(); u.lang = u.voice.lang; u.rate = 0.92;
+      u.pitch = who === 'Chamy' ? 1.25 : who === 'Mila' ? 1.15 : 1; // strong pitch changes sound robotic
+      var stop = lipSync(who, chatter);
+      function done() { stop(); res(); }
+      u.onend = u.onerror = done;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(done, 3000 + text.length * 120);
+    });
+    return Promise.all([spoken, sleep(700, id)]).then(function () { return sleep(350, id); });
+  }
+  var N = null; // narrator has no label
+  var DAD = L('Dad', 'Papa'), ALL = L('All', 'Alle');
+
+  // Buttons under the picture; resolves with the chosen index
+  function choose(labels, id) {
+    alive(id);
+    return new Promise(function (res) {
+      actions.innerHTML = '';
+      labels.forEach(function (label, i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'clay-btn st-choice'; b.textContent = label;
+        b.onclick = function () { actions.innerHTML = ''; res(i); };
+        actions.appendChild(b);
+      });
+      actions.firstChild.focus({ preventScroll: true });
+    }).then(function (i) { alive(id); return i; });
+  }
+  function tap(label, id) { return choose([label], id); }
+
+  /* ---------- the story ---------- */
+  // The story is a chain of scenes. Each one returns the name of the next,
+  // and NEXT says where the "next scene" button jumps to.
+  var count = L(['One', 'Two', 'Three', 'Four', 'Five'], ['Eins', 'Zwei', 'Drei', 'Vier', 'Fünf']);
+  var NEXT = { door: 'party', party: 'candles', candles: 'choice', choice: 'blow', blow: 'wait', wait: 'guess', guess: 'knock', knock: 'turn' };
+  var SCENES = {
+    door: async function (id) {
+      // 1. at the door (animated, see story-scene1.js)
+      var s1 = window.ChamyScene1(svg, SFX);
+      await s1.enter(); alive(id);
+      await say(N, 'Today is Mila’s birthday. Chamy has a present for her. But look, the present is moving!', 'Heute hat Mila Geburtstag. Chamy hat ein Geschenk für sie. Aber schau, das Geschenk bewegt sich!', id);
+      await say(N, 'Can you tap the box?', 'Kannst du auf die Schachtel tippen?', id);
+      var tapped = tap('👆 ' + L('Tap the box', 'Auf die Schachtel tippen'), id);
+      s1.box.onclick = function () { var b = actions.querySelector('button'); if (b) b.click(); };
+      await tapped;
+      s1.box.onclick = null;
+      await s1.stick(); alive(id);
+      await say('Chamy', 'Oops! My tongue!', 'Ups! Meine Zunge!', id);
+      await say(N, 'Pull, pull, pull!', 'Zieh, zieh, zieh!', id);
+      await tap('✋ ' + L('Pull!', 'Ziehen!'), id);
+      await s1.pull(); alive(id);
+      s1.wink();
+      await say(N, 'What could be in there? It’s a secret.', 'Was ist da wohl drin? Das ist ein Geheimnis.', id);
+      await tap(L('Go to the party', 'Zur Party'), id);
+      return 'party';
+    },
+    party: async function (id) {
+      // 2. camouflage (animated, see story-scene2.js)
+      var s2 = window.ChamyScene2(svg, SFX);
+      await s2.enter(); alive(id);
+      setTimeout(function () { if (id === run) s2.hide(); }, 2200);
+      await say(N, 'So many balloons! Chamy is a chameleon. Chamy can hide!', 'So viele Ballons! Chamy ist ein Chamäleon. Chamy kann sich verstecken!', id);
+      await say(N, 'Where is Chamy? Can you find the party hat?', 'Wo ist Chamy? Findest du den Partyhut?', id);
+      var found = tap('🎉 ' + L('There is Chamy!', 'Da ist Chamy!'), id);
+      s2.target.onclick = function () { var b = actions.querySelector('button'); if (b) b.click(); };
+      await found;
+      s2.target.onclick = null;
+      await s2.reveal(); alive(id);
+      s2.chamyTalk(1100);
+      await say('Chamy', 'Here I am!', 'Hier bin ich!', id);
+      await s2.milaIn(); alive(id);
+      s2.milaTalk(2600);
+      setTimeout(function () { if (id === run) s2.milaPeek(); }, 1700);
+      await say('Mila', 'Chamy! You’re all dotty! Ooh, what’s in the box?', 'Chamy! Du bist ja ganz getupft! Oh, was ist in der Schachtel?', id);
+      s2.secret(); await sleep(700, id); s2.chamyTalk(900);
+      await say('Chamy', 'A secret!', 'Ein Geheimnis!', id);
+      s2.dream(); s2.milaTalk(2600);
+      await say('Mila', 'I already know my wish for the candles!', 'Ich weiß schon, was ich mir bei den Kerzen wünsche!', id);
+      await sleep(900, id);
+      return 'candles';
+    },
+    candles: async function (id, st) {
+      // 3. candles (animated, see story-scene3.js)
+      var s3 = window.ChamyScene3(svg, SFX);
+      await say(DAD, 'Time for cake!', 'Zeit für den Kuchen!', id);
+      await say(N, 'Let’s count the candles.', 'Zählen wir die Kerzen.', id);
+      for (var c = 0; c < 5; c++) {
+        await tap('🕯️ ' + (c + 1), id);
+        s3.count(c + 1); SFX.light();
+        await say(ALL, count[c] + '!', count[c] + '!', id);
+      }
+      music(null); // Chamy is tempted: quiet, a decision is coming
+      s3.tempt();
+      await say('Chamy', 'Ooh, I really want to blow!', 'Oh, ich möchte so gern pusten!', id);
+      await sleep(2200, id); // time to enjoy the face
+      st.s3 = s3; st.shown = 'candles';
+      return 'choice';
+    },
+    choice: async function (id, st) {
+      var labels = ['🌬️ ' + L('Blow out the candles', 'Kerzen ausblasen'), '🎵 ' + L('Sing and wait', 'Mitsingen und warten')];
+      var again = st.shown === 'blow';
+      if (!again) {
+        // after a skip the candle scene has to be set up first
+        if (st.shown !== 'candles') {
+          st.s3 = window.ChamyScene3(svg, SFX);
+          for (var n = 1; n <= 5; n++) st.s3.count(n);
+          st.s3.tempt();
+          await sleep(2800, id);
+        }
+        st.s3.ask();
+        await say(N, 'What should Chamy do? Blow out the candles, or sing and wait?', 'Was soll Chamy tun? Die Kerzen ausblasen oder mitsingen und warten?', id);
+      } else {
+        await say(N, 'What should Chamy do now? Blow out the candles, or sing and wait?', 'Was soll Chamy jetzt tun? Die Kerzen ausblasen oder mitsingen und warten?', id);
+      }
+      return await choose(labels, id) === 0 ? 'blow' : 'wait';
+    },
+    blow: async function (id, st) {
+      st.sawBlow = true;
+      await blow(id);
+      st.shown = 'blow'; // the next question is asked over this picture
+      return 'choice';
+    },
+    wait: async function (id, st) {
+      await wait(id);
+      // whoever waited straight away may also look at the other way
+      if (!st.sawBlow && !st.askedOther) {
+        st.askedOther = true;
+        await say(N, 'Would you like to see the other way?', 'Magst du auch den anderen Weg sehen?', id);
+        if (await choose([L('Yes, the other way', 'Ja, den anderen Weg'), L('Go on', 'Weiter')], id) === 0) return 'blow';
+      }
+      await tap(L('Go on', 'Weiter'), id);
+      return 'guess';
+    },
+    guess: async function (id) {
+      // 4. guess (animated, see story-scene6.js)
+      var s6 = window.ChamyScene6(svg, SFX);
+      s6.show();
+      await say(N, 'What is inside? A ball, a fish or a frog?', 'Was ist da drin? Ein Ball, ein Fisch oder ein Frosch?', id);
+      var guessed = choose(['⚽ ' + L('Ball', 'Ball'), '🐟 ' + L('Fish', 'Fisch'), '🐸 ' + L('Frog', 'Frosch')], id);
+      s6.bubbles.forEach(function (b, i) { b.onclick = function () { var btn = actions.querySelectorAll('button')[i]; if (btn) btn.click(); }; });
+      var n = await guessed;
+      s6.bubbles.forEach(function (b) { b.onclick = null; });
+      s6.pick(n);
+      await say(N, 'Maybe! Let’s see.', 'Vielleicht! Schauen wir mal.', id);
+      await s6.stick(); alive(id);
+      await say('Chamy', 'Not again!', 'Nicht schon wieder!', id);
+      await tap('✋ ' + L('Pull!', 'Ziehen!'), id);
+      await s6.pull(); alive(id);
+      s6.give();
+      await say('Chamy', 'Here you are, Mila.', 'Für dich, Mila.', id);
+      s6.thanks();
+      await say('Mila', 'Thank you! Open it with me!', 'Danke! Pack mit mir aus!', id);
+      await sleep(700, id);
+      return 'knock';
+    },
+    knock: async function (id) {
+      // 5. three knocks (animated, see story-scene7.js)
+      var s7 = window.ChamyScene7(svg, SFX);
+      await say(N, 'Knock three times on the lid.', 'Klopf dreimal auf den Deckel.', id);
+      await tap('✊ ' + L('Knock', 'Klopfen') + ' 1', id);
+      s7.knock(); await say(ALL, count[0] + '!', count[0] + '!', id);
+      s7.peek(); await sleep(900, id);
+      await say('Mila', 'I saw an eye!', 'Ich habe ein Auge gesehen!', id);
+      await tap('✊ ' + L('Knock', 'Klopfen') + ' 2', id);
+      s7.knock(); await say(ALL, count[1] + '!', count[1] + '!', id);
+      await s7.sneak(); alive(id);
+      await say(N, 'Oh no, the tongue! Say it: Stop, tongue!', 'Oh nein, die Zunge! Sag: Stopp, Zunge!', id);
+      await tap('🛑 ' + L('Stop, tongue!', 'Stopp, Zunge!'), id);
+      await s7.stop(); alive(id);
+      await say(N, 'Ribbit!', 'Quak!', id);
+      await tap('✊ ' + L('Knock', 'Klopfen') + ' 3', id);
+      s7.knock(); await say(ALL, count[2] + '!', count[2] + '!', id);
+      s7.jump(); await sleep(1400, id);
+      await say('Mila', 'A frog! On your hat!', 'Ein Frosch! Auf deinem Hut!', id);
+      await sleep(900, id);
+      return 'turn';
+    },
+    turn: async function (id) {
+      // 6. my turn (animated, see story-scene8.js)
+      var s8 = window.ChamyScene8(svg, SFX);
+      s8.play();
+      await sleep(1500, id);
+      s8.want();
+      await say('Chamy', 'I want a turn too.', 'Ich möchte auch mal.', id);
+      await say(N, 'That’s okay. What could Chamy say?', 'Das ist okay. Was kann Chamy sagen?', id);
+      await tap('💬 ' + L('May I have a turn?', 'Darf ich auch mal?'), id);
+      s8.ask();
+      await say('Chamy', 'Mila, may I have a turn?', 'Mila, darf ich auch mal?', id);
+      s8.agree();
+      await say('Mila', 'Yes! Three hops, then it’s your turn.', 'Ja! Drei Hüpfer, dann bist du dran.', id);
+      await say(N, 'Count with Chamy.', 'Zähl mit Chamy.', id);
+      await tap('🐸 1', id);
+      s8.hop(1);
+      await say('Chamy', count[0] + '!', count[0] + '!', id);
+      s8.resist();
+      await say(N, 'Chamy would like to grab the frog. But Chamy waits.', 'Chamy möchte den Frosch am liebsten nehmen. Aber Chamy wartet.', id);
+      await tap('🐸 2', id);
+      s8.hop(2);
+      await say('Chamy', count[1] + '!', count[1] + '!', id);
+      s8.stall();
+      await say('Mila', 'Oh, it stopped. I have to wind it up again.', 'Oh, er bleibt stehen. Ich muss ihn noch einmal aufziehen.', id);
+      s8.windUp();
+      await say(N, 'Waiting is hard. Breathe out slowly with Chamy.', 'Warten ist schwer. Puste mit Chamy ganz langsam aus.', id);
+      s8.breathe();
+      await sleep(5000, id);
+      await tap('🐸 3', id);
+      s8.hop(3);
+      await say('Chamy', count[2] + '!', count[2] + '!', id);
+      await say('Mila', 'Your turn, Chamy!', 'Du bist dran, Chamy!', id);
+      music(null); // a feeling: quiet
+      s8.happy();
+      await sleep(700, id);
+      await say(N, 'Chamy is happy! Chamy asked, and waited.', 'Chamy ist fröhlich! Chamy hat gefragt und gewartet.', id);
+      s8.party();
+      music('party');
+      await say('Chamy', 'Happy birthday, Mila!', 'Alles Gute zum Geburtstag, Mila!', id);
+
+      // end: a question for a conversation away from the screen
+      music(null);
+      await say(N, 'And you? When did you feel happy today?', 'Und du? Wann warst du heute fröhlich?', id);
+      var end = await choose([L('Close', 'Schließen'), L('Play again', 'Noch einmal')], id);
+      if (end === 0) close(); else start();
+    }
+  };
+  var current = 'door', state = {};
+  async function story(id, at) {
+    while (at) {
+      current = at;
+      music(SCENE_MUSIC[at]);
+      skipBtn.hidden = !NEXT[at];
+      at = await SCENES[at](id, state);
+      alive(id);
+    }
+  }
+
+  // animated, see story-scene4.js
+  async function blow(id) {
+    var s4 = window.ChamyScene4(svg, SFX);
+    await s4.blow(); alive(id);
+    s4.milaSad();
+    await say('Mila', 'Oh! My candles.', 'Oh! Meine Kerzen.', id);
+    s4.closeUp();
+    await say(N, 'How does Mila feel?', 'Wie fühlt sich Mila?', id);
+    await sleep(1200, id);
+    await say(N, 'Mila is sad. Why, do you think?', 'Mila ist traurig. Was glaubst du, warum?', id);
+    await tap(L('I said why · go on', 'Gesagt · weiter'), id);
+    s4.wideShot(); await sleep(1100, id);
+    s4.wishLost();
+    await say('Mila', 'It’s my birthday. I wanted to blow and make my wish.', 'Ich habe Geburtstag. Ich wollte pusten und mir etwas wünschen.', id);
+    s4.shy();
+    await sleep(1900, id); // nothing is said until Chamy has turned blue
+    await say(N, 'Chamy is embarrassed.', 'Chamy ist verlegen.', id);
+    s4.sorry();
+    await say('Chamy', 'Oops. I didn’t think of your wish. I’m sorry, Mila.', 'Ups. Ich habe nicht an deinen Wunsch gedacht. Es tut mir leid, Mila.', id);
+    await say(DAD, 'Let’s light them again.', 'Wir zünden sie noch einmal an.', id);
+    s4.relight();
+    await sleep(1800, id);
+    s4.calmAgain();
+    await sleep(1000, id); // let the colour change land
+    await say(N, 'Chamy is calm.', 'Chamy ist ruhig.', id);
+  }
+  // animated, see story-scene5.js
+  async function wait(id) {
+    var s5 = window.ChamyScene5(svg, SFX);
+    await sleep(500, id);
+    s5.sing();
+    await say('Chamy', 'Happy birthday to you, happy birthday to you, happy birthday, dear Mila, happy birthday to you!', 'Zum Geburtstag viel Glück …', id);
+    s5.wish();
+    await sleep(2200, id); // Mila has time for her wish
+    await s5.milaBlows(); alive(id);
+    await say('Mila', 'I made my wish!', 'Ich habe mir etwas gewünscht!', id);
+    s5.closeUp();
+    await say(N, 'How does Mila feel?', 'Wie fühlt sich Mila?', id);
+    await sleep(1200, id);
+    await say(N, 'Mila is happy.', 'Mila ist fröhlich.', id);
+    s5.wideShot(); await sleep(1100, id);
+    s5.yellow();
+    await sleep(900, id); // let the colour change land
+    await say(N, 'Chamy is happy!', 'Chamy ist fröhlich!', id);
+    await say(N, 'Chamy waited, and Mila had time for her wish.', 'Chamy hat gewartet, und Mila hatte Zeit für ihren Wunsch.', id);
+    s5.green(); // back to calm: nothing to explain, the child sees it
+    await sleep(1700, id);
+  }
+
+  /* ---------- open and close ---------- */
+  function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); if (clip) clip.pause(); }
+  function start(at) {
+    var id = ++run;
+    hush(); actions.innerHTML = ''; caption.textContent = '';
+    if (!at) state = {};
+    story(id, at || 'door').catch(function (e) { if (e !== STOP) throw e; });
+  }
+  function close() {
+    run++; hush(); quietNow(); player.hidden = true; document.body.classList.remove('st-lock');
+    if (opener) opener.focus();
+  }
+  skipBtn.addEventListener('click', function () {
+    if (!NEXT[current]) return;
+    state.shown = null;
+    start(NEXT[current]);
+  });
+  card.querySelector('.st-open').addEventListener('click', function (e) {
+    opener = e.currentTarget;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && !ac) ac = new AC();
+    player.hidden = false; document.body.classList.add('st-lock');
+    start();
+  });
+  player.querySelector('.st-close').addEventListener('click', close);
+  muteBtn.addEventListener('click', function () {
+    muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.setAttribute('aria-pressed', String(muted));
+    if (muted) hush(); else if (!player.hidden) music(playing);
+    if (muted && !fader) fader = setInterval(fade, 60);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !player.hidden) close(); });
+  if (window.speechSynthesis) speechSynthesis.getVoices(); // voices load late in some browsers
+})();
