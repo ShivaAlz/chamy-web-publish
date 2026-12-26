@@ -259,15 +259,18 @@
   // The child plays on the picture itself. A spot says where: { el } touches a thing in the
   // scene, { at: [x, y] } puts a label there, {} means the scene already handles the touch.
   // The buttons under the picture stay for keyboard and screen reader users.
+  var waiting = false;
   function choose(labels, id, spots) {
     alive(id);
+    waiting = true;
+    if (spots) tone([784, 1175], 0.13); // "now it is your turn"
     return new Promise(function (res) {
       var gone = [];
       actions.innerHTML = '';
       labels.forEach(function (label, i) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'clay-btn st-choice' + (spots ? ' st-sr' : ''); b.textContent = label;
-        b.onclick = function () { gone.forEach(function (f) { f(); }); actions.innerHTML = ''; res(i); };
+        b.onclick = function () { waiting = false; gone.forEach(function (f) { f(); }); actions.innerHTML = ''; res(i); };
         actions.appendChild(b);
         if (spots && spots[i]) gone.push(place(spots[i], b, label));
       });
@@ -298,7 +301,7 @@
     }
     if (!spot.at) return function () {};
     var g = make('g', { transform: 'translate(' + spot.at[0] + ' ' + spot.at[1] + ')', style: 'cursor:pointer' }, svg);
-    var inner = make('g', {}, g);
+    var inner = make('g', { class: 'st-guide' }, g);
     // pictures only: children this age cannot read. The voice says what each one means.
     var width = spot.icon.length > 2 ? 92 : 58;
     make('rect', { x: -width / 2, y: -27, width: width, height: 54, rx: 27, fill: '#fff', stroke: '#1f2a44', 'stroke-width': 3 }, inner);
@@ -317,14 +320,25 @@
   function tap(label, id, spot) { return choose([label], id, spot ? [spot] : null); }
 
   // a little hand that shows the child where to touch the picture, and which way to move
+  // a drawn hand with one finger out: it taps (ripples at the fingertip), or slides for pulling.
+  // The emoji hand looked like grabbing on some devices.
   function hint(x, y, dx, dy) {
-    var h = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    h.setAttribute('x', x); h.setAttribute('y', y); h.setAttribute('font-size', 34); h.setAttribute('pointer-events', 'none'); h.setAttribute('opacity', 0.6); // see-through, so the thing under it stays visible
-    h.textContent = '👆';
-    svg.appendChild(h);
-    if (h.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      h.animate([{ transform: 'translate(0px,0px)', opacity: .6 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: .6, offset: .75 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 }],
-        { duration: 1300, iterations: Infinity });
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, slide = dx !== 0;
+    var h = shapeIn(svg, 'g', { transform: 'translate(' + (x + 16) + ' ' + (y - 28) + ')', 'pointer-events': 'none', opacity: 0.8 }); // see-through, so the thing under it stays visible
+    var ring = shapeIn(h, 'circle', { r: 9, fill: 'none', stroke: '#1f2a44', 'stroke-width': 2.5, opacity: 0 });
+    var hand = shapeIn(h, 'g', { class: 'st-guide' });
+    shapeIn(hand, 'path', { d: 'M-4.5 4.5a4.5 4.5 0 0 1 9 0V18q3-4 6.5 0q3-4 6.5 0q4-2 5 2.5V29q-1 11-12 12H3q-6-1-10-8L-13 24q-2-5 3-5q3 0 5.5 4Z', fill: '#fff', stroke: '#1f2a44', 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    if (!still) {
+      if (slide) {
+        hand.animate([{ transform: 'translate(0px,0px)', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 1, offset: .75 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 }],
+          { duration: 1300, iterations: Infinity });
+      } else {
+        // down, touch, up again
+        hand.animate([{ transform: 'translate(4px,13px)' }, { transform: 'translate(0px,0px) scale(.93)', offset: .35 }, { transform: 'translate(0px,0px) scale(.93)', offset: .5 }, { transform: 'translate(4px,13px)' }],
+          { duration: 1200, iterations: Infinity, easing: 'ease-in-out' });
+        ring.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(.3)', opacity: 0, offset: .34 }, { transform: 'scale(.7)', opacity: 1, offset: .4 }, { transform: 'scale(1.9)', opacity: 0, offset: .8 }, { transform: 'scale(1.9)', opacity: 0 }],
+          { duration: 1200, iterations: Infinity });
+      }
     }
     return function () { h.remove(); };
   }
@@ -648,7 +662,26 @@
   // Chamy is ticklish and Mila waves back. Only while there is music: the decisions,
   // feelings and explanations are quiet, and nothing should distract from them.
   var tickledAt = 0;
+  // While someone speaks a touch only makes a little ear wiggle: listen first.
+  var earAt = 0;
+  function listenEar() {
+    if (Date.now() - earAt < 900) return;
+    earAt = Date.now();
+    var g = shapeIn(svg, 'g', { transform: 'translate(200 40)', 'pointer-events': 'none' });
+    var ear = shapeIn(g, 'text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 34 });
+    ear.textContent = '👂';
+    ear.animate([0, -16, 14, -10, 0].map(function (d, i) { return { transform: 'rotate(' + d + 'deg)', opacity: i === 0 || i === 4 ? 0 : 1 }; }), { duration: 900 });
+    setTimeout(function () { g.remove(); }, 900);
+  }
+  // waiting for the child, and the touch went somewhere else: the guide jumps to show where
+  function nudge() {
+    Array.prototype.forEach.call(svg.querySelectorAll('.st-guide, .s6-float'), function (el) {
+      el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)' }, { transform: 'scale(.95)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 700, composite: 'add' });
+    });
+  }
   svg.addEventListener('pointerdown', function (e) {
+    if (speaking) { listenEar(); return; }
+    if (waiting && !e.target.closest('[style*="cursor"]')) nudge();
     if (!playing || stillness || Date.now() - tickledAt < 1100) return;
     var mila = e.target.closest('.m-move'), chamy = !mila && e.target.closest('[class$="-react"]');
     if (mila) {
@@ -656,7 +689,7 @@
       var arm = mila.querySelector('.m-armR');
       arm.animate([0, -125, -90, -130, -90, 0].map(function (d) { return { transform: 'rotate(' + d + 'deg)' }; }), { duration: 1000, easing: 'ease-in-out' });
       mila.querySelector('.m-body').animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0px)' }], { duration: 330, iterations: 2, composite: 'add' });
-      if (!speaking) SFX.sparkle();
+      SFX.sparkle();
     } else if (chamy) {
       var body = chamy.querySelector('[class$="-breathe"]');
       if (!body) return;
@@ -684,7 +717,7 @@
         var blush = shapeIn(body, 'ellipse', { cx: x, cy: 172, rx: 25, ry: 17, fill: '#ff8fa3', opacity: 0, 'pointer-events': 'none' });
         blush.animate([{ opacity: 0 }, { opacity: .75, offset: .2 }, { opacity: .75, offset: .7 }, { opacity: 0 }], { duration: 1100 }).onfinish = function () { blush.remove(); };
       });
-      if (!speaking) SFX.giggle();
+      SFX.giggle();
     }
   });
   // little hearts float up when Chamy and Mila are happy together
@@ -724,6 +757,7 @@
   function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); if (clip) clip.pause(); }
   function start(at) {
     var id = ++run;
+    waiting = speaking = false;
     hush(); actions.innerHTML = ''; caption.textContent = '';
     if (!at) state = {};
     story(id, at || 'door').catch(function (e) { if (e !== STOP) throw e; });
