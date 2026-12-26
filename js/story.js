@@ -88,7 +88,7 @@
 
   // Background music: very quiet, quieter still while someone speaks, and silent
   // during decisions, explanations and feelings (no music() = silence)
-  var LEVEL = { calm: 0.16, party: 0.13 };
+  var LEVEL = { calm: 0.34, party: 0.22 };
   var SCENE_MUSIC = { door: 'calm', party: 'party', candles: 'party', guess: 'party', knock: 'party', turn: 'calm' };
   var tracks = {}, playing = null, speaking = false, line = 0, fader = null;
   function music(name) {
@@ -108,7 +108,7 @@
     var busy = false;
     Object.keys(tracks).forEach(function (name) {
       var t = tracks[name];
-      var goal = name === playing && !muted ? LEVEL[name] * (speaking ? 0.35 : 1) : 0;
+      var goal = name === playing && !muted ? LEVEL[name] * (speaking ? 0.5 : 1) : 0;
       var next = t.volume + Math.max(-0.015, Math.min(0.008, goal - t.volume));
       t.volume = Math.max(0, Math.min(1, next));
       if (goal === 0 && t.volume < 0.005) t.pause(); else busy = true;
