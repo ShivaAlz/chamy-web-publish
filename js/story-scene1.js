@@ -366,6 +366,7 @@
         look(0, 0); lid(2, 800);
         anim(react, [{ transform: 'rotate(0)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], { duration: 800 });
         idle = true;
+        setTimeout(function () { if (alive()) hop(); }, 250); // the secret present jumps again
       }
     };
   };

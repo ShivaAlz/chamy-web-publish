@@ -411,7 +411,7 @@
       var dragged = await pullOn(s1, 224, '✋ ' + L('Pull!', 'Ziehen!'), id);
       await s1.pull(dragged); alive(id);
       s1.wink();
-      await say(N, 'What could be in there? It’s a secret.', 'Was ist da wohl drin? Das ist ein Geheimnis.', id);
+      await say(N, 'Hop! What could be in there? We’ll find out later, with Mila.', 'Hopp! Was ist da wohl drin? Das finden wir später mit Mila heraus.', id);
       await say(N, 'Behind the door is Mila’s party. Can you knock?', 'Hinter der Tür ist Milas Fest. Kannst du anklopfen?', id);
       await tap('✊ ' + L('Knock', 'Anklopfen'), id, { el: s1.door });
       await s1.openDoor(); alive(id);
@@ -548,12 +548,12 @@
       s8.agree();
       await say('Mila', 'Yes! Three hops, then it’s your turn.', 'Ja! Drei Hüpfer, dann bist du dran.', id);
       await say(N, 'Count with Chamy.', 'Zähl mit Chamy.', id);
-      await tap('🐸 1', id, { el: svg.querySelector('.s8-frog') });
+      await sleep(900, id);
       s8.hop(1);
       await say('Chamy', count[0] + '!', count[0] + '!', id);
       s8.resist();
       await say(N, 'Chamy would like to grab the frog. But Chamy waits.', 'Chamy möchte den Frosch am liebsten nehmen. Aber Chamy wartet.', id);
-      await tap('🐸 2', id, { el: svg.querySelector('.s8-frog') });
+      await sleep(900, id);
       s8.hop(2);
       await say('Chamy', count[1] + '!', count[1] + '!', id);
       s8.stall();
@@ -562,10 +562,13 @@
       await say(N, 'Waiting is hard. Breathe out slowly with Chamy.', 'Warten ist schwer. Puste mit Chamy ganz langsam aus.', id);
       s8.breathe();
       await sleep(5000, id);
-      await tap('🐸 3', id, { el: svg.querySelector('.s8-frog') });
       s8.hop(3);
       await say('Chamy', count[2] + '!', count[2] + '!', id);
       await say('Mila', 'Your turn, Chamy!', 'Du bist dran, Chamy!', id);
+      // waiting paid off: now the child may touch the frog
+      await tap('🐸', id, { el: svg.querySelector('.s8-frog') });
+      s8.bounce();
+      await sleep(1100, id);
       music(null); // a feeling: quiet
       s8.happy();
       await sleep(700, id);

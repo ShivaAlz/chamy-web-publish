@@ -155,6 +155,12 @@
         s.pop(String(n), SPOTS[n][0], 120, 46, ['#2f8fb5', '#8a5fc7', '#e2674f'][n - 1]);
         look(14, 9);
       },
+      // Chamy's own turn: one more hop, on the spot
+      bounce: function () {
+        sfx.hop(); turnKey(2, 300);
+        anim(frog, [{ transform: place(3) }, { transform: 'translate(' + SPOTS[3][0] + 'px,' + (SPOTS[3][1] - 70) + 'px)' }, { transform: place(3) }], { duration: 700 });
+        anim(body, [{ transform: 'scale(1,1)' }, { transform: 'scale(.88,1.18)', offset: .35 }, { transform: 'scale(1.25,.72)', offset: .88 }, { transform: 'scale(1,1)' }], { duration: 800 });
+      },
       // Chamy almost grabs the frog, then pulls back and waits
       resist: function () {
         look(16, 9); react.style.transform = 'rotate(11deg) scale(1.04,.96)';
