@@ -487,7 +487,7 @@
         if (other === 0) {
           b1 = again(); b1.tempt();
           await bimJump(b1, id);
-          await bimWait(b1 = again(), id);
+          await bimWaitAgain(b1 = again(), id);
         }
       }
       await sleep(800, id); caption.textContent = '';
@@ -808,6 +808,15 @@
     // after the apology only the other way is offered
     await tap('⏳ ' + L('Wait at the side', 'Zur Seite gehen und warten'), id, { at: [299, 236], icon: '✋⏳', hand: true });
     caption.textContent = '';
+  }
+  // the child has already waited once: only what changes, without saying it all again
+  async function bimWaitAgain(b1, id) {
+    b1.stepAside();
+    await sleep(900, id);
+    await b1.walkOut(2400); alive(id);
+    b1.lady('glad');
+    b1.colour('happy'); music('calm');
+    await say(BERGER, 'Thank you for making room!', 'Danke, dass ihr Platz macht!', id);
   }
   async function bimWait(b1, id) {
     b1.stepAside();
