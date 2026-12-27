@@ -502,11 +502,9 @@
     // inside: the window seat is taken, and there is another way
     bim3: async function (id) {
       var b1 = window.ChamyBim1(svg, SFX, true);
-      b1.wear('happy'); // as Chamy left the platform
+      var on = b1.getOn(); // already on their way in, so nobody is seen inside before getting on
       await say(N, 'Now Chamy and Leo get on.', 'Jetzt steigen Chamy und Leo ein.', id);
-      await b1.getOn(); alive(id);
-      b1.colour('green');
-      await sleep(1500, id);
+      await on; alive(id);
       music(null); // a feeling is coming
       b1.see();
       b1.closeUp(true, b1.grandpa, true);

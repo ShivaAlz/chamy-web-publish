@@ -520,8 +520,6 @@
       grandpa: $('.b3-grandpa'),
       free: $('.b3-free'),
       chamy: move,
-      // the colour Chamy arrives with, without a change to watch
-      wear: function (to) { colour = to; show_(to); },
       getOn: async function () {
         place(go, [{ transform: 'translate(-190px,0px)' }, { transform: 'translate(95px,0px)' }], 1500);
         place($('.b3-leo'), [{ transform: 'translate(-230px,0px)' }, { transform: 'translate(0px,0px)' }], 1500);
