@@ -91,8 +91,8 @@
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) { swap(); return; }
     var NS = 'http://www.w3.org/2000/svg';
-    var colour = { shy: '#9fdcf5', happy: '#ffdd5c', calm: '#bfe07a' }[mood];
-    var gentle = mood === 'shy'; // embarrassed: no party stars, a little slower
+    var colour = { sad: '#7fb4e6', shy: '#9fdcf5', happy: '#ffdd5c', calm: '#bfe07a' }[mood];
+    var gentle = mood === 'shy' || mood === 'sad'; // embarrassed: no party stars, a little slower
     var ms = gentle ? 950 : 750;
     function make(tag, attrs, parent) {
       var el = document.createElementNS(NS, tag);

@@ -89,10 +89,13 @@
     };
   });
 
+  SFX.beep = function () { [0, 260, 520].forEach(function (ms) { setTimeout(function () { tone([1400], 0.12); }, ms); }); };
+  SFX.bim = function () { tone([988, 784], 0.16); setTimeout(function () { tone([988, 784], 0.16); }, 420); };
+
   // Background music: very quiet, quieter still while someone speaks, and silent
   // during decisions, explanations and feelings (no music() = silence)
   var LEVEL = { calm: 0.2, party: 0.11 };
-  var SCENE_MUSIC = { door: 'calm', party: 'party', candles: 'party', guess: 'party', knock: 'party', turn: 'calm' };
+  var SCENE_MUSIC = { door: 'calm', party: 'party', candles: 'party', guess: 'party', knock: 'party', turn: 'calm', bim1: 'calm', bim2: 'calm', bim3: 'calm', bim4: 'calm' };
   var tracks = {}, playing = null, speaking = false, line = 0, fader = null;
   function music(name) {
     playing = name || null;
@@ -171,7 +174,14 @@
     }).catch(function () { return null; });
   }
   function shape(who, k) {
-    if (who === 'Chamy') {
+    if (who === 'Leo' && svg.querySelector('.b1-leo')) {
+      // his mouth opens with the voice and is a closed smile the rest of the time
+      var boy = svg.querySelector('.b1-leo'), open = k > 0.08, grin = boy.querySelector('.m-grin');
+      grin.style.display = open ? '' : 'none';
+      boy.querySelector('.m-smile').style.display = open ? 'none' : '';
+      grin.style.transformOrigin = '0px 18px';
+      grin.style.transform = 'scaleY(' + (0.35 + Math.min(1, k) * 0.75).toFixed(2) + ')';
+    } else if (who === 'Chamy') {
       // not while the tongue has the mouth wide open (scene 1)
       var wide = svg.querySelector('.s1-mouth'), busy = wide && wide.style.display !== 'none';
       svg.querySelectorAll('.lips').forEach(function (p) {
@@ -184,12 +194,14 @@
           : 'M123 175Q171 221 219 175Q171 ' + (221 + k * 52).toFixed(1) + ' 123 175Z');
       });
     } else {
-      svg.querySelectorAll('.m-talk').forEach(function (m) { m.style.transform = k > 0.08 ? 'scaleY(' + (1 + k * 0.9).toFixed(2) + ')' : ''; });
+      svg.querySelectorAll(who === 'Mrs Berger' || who === 'Frau Berger' ? '.b1-talk' : '.m-talk').forEach(function (m) { m.style.transform = k > 0.08 ? 'scaleY(' + (1 + k * 0.9).toFixed(2) + ')' : ''; });
     }
   }
   // moves the speaker's mouth until the returned function is called
   function lipSync(who, level) {
-    if (who !== 'Chamy' && who !== 'Mila' && who !== ALL) return function () {};
+    // in the tram story Leo turns his eyes to whoever is talking with him
+    if (window.ChamyLeoLook && (who === 'Chamy' || who === 'Leo' || who === BERGER)) window.ChamyLeoLook(svg, who === BERGER ? 1 : -1);
+    if (who !== 'Chamy' && who !== 'Mila' && who !== 'Leo' && who !== BERGER && who !== ALL) return function () {};
     var on = true, k = 0, t0 = performance.now(), mine = run;
     (function step() {
       if (!on || mine !== run) return;
@@ -246,7 +258,7 @@
     var spoken = new Promise(function (res) {
       var u = new SpeechSynthesisUtterance(text);
       u.voice = voice(); u.lang = u.voice.lang; u.rate = 0.92;
-      u.pitch = who === 'Chamy' ? 1.25 : who === 'Mila' ? 1.15 : 1; // strong pitch changes sound robotic
+      u.pitch = who === 'Chamy' ? 1.25 : who === 'Mila' || who === 'Leo' ? 1.15 : 1; // strong pitch changes sound robotic
       var stop = lipSync(who, chatter);
       function done() { stop(); res(); }
       u.onend = u.onerror = done;
@@ -306,7 +318,7 @@
     var g = make('g', { transform: 'translate(' + spot.at[0] + ' ' + spot.at[1] + ')', style: 'cursor:pointer' }, svg);
     var inner = make('g', { class: 'st-guide' }, g);
     // pictures only: children this age cannot read. The voice says what each one means.
-    var width = spot.icon.length > 2 ? 92 : 58;
+    var width = Array.from(spot.icon.replace(/\uFE0F/g, '')).length > 1 ? 100 : 58; // count pictures, not code units
     make('rect', { x: -width / 2, y: -27, width: width, height: 54, rx: 27, fill: '#fff', stroke: '#1f2a44', 'stroke-width': 3 }, inner);
     var icon = make('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 29, y: 2 }, inner);
     icon.textContent = spot.icon;
@@ -393,8 +405,113 @@
   // The story is a chain of scenes. Each one returns the name of the next,
   // and NEXT says where the "next scene" button jumps to.
   var count = L(['One', 'Two', 'Three', 'Four', 'Five'], ['Eins', 'Zwei', 'Drei', 'Vier', 'Fünf']);
-  var NEXT = { door: 'party', party: 'candles', candles: 'choice', choice: 'blow', blow: 'wait', wait: 'guess', guess: 'knock', knock: 'turn' };
+  var NEXT = { door: 'party', party: 'candles', candles: 'choice', choice: 'blow', blow: 'wait', wait: 'guess', guess: 'knock', knock: 'turn', bim1: 'bim2', bim2: 'bim3', bim3: 'bim4' };
   var SCENES = {
+    // "Chamy and the Tram" (second story, in progress: see story-bim1.js)
+    bim1: async function (id, st) {
+      var b1 = window.ChamyBim1(svg, SFX);
+      await b1.enter(); alive(id);
+      await say(N, 'Chamy and Leo are waiting for the tram.', 'Chamy und Leo warten auf die Straßenbahn.', id);
+      await say('Chamy', 'I want to sit at the window. There is something I want to see!', 'Ich will beim Fenster sitzen. Ich möchte etwas sehen!', id);
+      await say('Leo', 'What is it?', 'Was denn?', id);
+      b1.secret();
+      await say('Chamy', 'A surprise!', 'Eine Überraschung!', id);
+      await b1.arrive(); alive(id);
+      await say(N, 'Here comes the tram. Can you ring the bell?', 'Da kommt die Straßenbahn. Kannst du klingeln?', id);
+      await tap('🔔 ' + L('Ring the bell', 'Klingeln'), id, { el: b1.bell });
+      await b1.ring(); alive(id);
+      st.b1 = b1; st.shown = 'stop';
+      await sleep(400, id);
+      return 'bim2';
+    },
+    bim2: async function (id, st) {
+      // the same picture goes on; after a skip it has to be set up first
+      var b1 = st.shown === 'stop' && st.b1;
+      if (!b1) { b1 = window.ChamyBim1(svg, SFX); b1.atStop(); }
+      b1.pullUp();
+      await say(N, 'Press the button to open the door.', 'Drück auf den Knopf, dann geht die Tür auf.', id);
+      b1.glow();
+      await tap('🔘 ' + L('Open the door', 'Tür öffnen'), id, { el: b1.button });
+      await b1.openDoor(); alive(id);
+      music(null); // a decision is coming
+      b1.tempt();
+      await say(N, 'Someone wants to get off. Chamy wants the window seat. What should Chamy do? Jump in now, or wait at the side?',
+        'Jemand will aussteigen. Chamy will den Platz beim Fenster. Was soll Chamy tun? Gleich hineinhüpfen oder zur Seite gehen und warten?', id);
+      var way = await choose(['🤸 ' + L('Jump in now', 'Gleich hineinhüpfen'), '⏳ ' + L('Wait at the side', 'Zur Seite gehen und warten')], id,
+        [{ at: [101, 236], icon: '🤸💺' }, { at: [299, 236], icon: '✋⏳' }]);
+      caption.textContent = '';
+      if (way === 0) {
+        await bimJump(b1, id);
+        await bimWait(again(), id);
+      } else {
+        await bimWait(b1, id);
+        await say(N, 'Would you like to see the other way?', 'Magst du auch den anderen Weg sehen?', id);
+        var other = await choose(['🤸 ' + L('Show me', 'Zeig es mir'), '▶️ ' + L('Go on', 'Weiter')], id,
+          [{ at: [101, 236], icon: '🤸💺' }, { at: [299, 236], icon: '▶️' }]);
+        if (other === 0) {
+          b1 = again(); b1.tempt();
+          await bimJump(b1, id);
+          await bimWait(again(), id);
+        }
+      }
+      await sleep(800, id); caption.textContent = '';
+      return 'bim3';
+      // a fresh picture of the same moment, the door already open
+      function again() {
+        var next = window.ChamyBim1(svg, SFX);
+        next.stand();
+        svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450 });
+        return next;
+      }
+    },
+    // inside: the window seat is taken, and there is another way
+    bim3: async function (id) {
+      var b1 = window.ChamyBim1(svg, SFX, true);
+      await say(N, 'Now Chamy and Leo get on.', 'Jetzt steigen Chamy und Leo ein.', id);
+      await b1.getOn(); alive(id);
+      music(null); // a feeling is coming
+      b1.see();
+      b1.closeUp(true, b1.grandpa);
+      await say(N, 'A grandpa is sleeping in the window seat. We let him sleep.', 'Auf dem Platz beim Fenster schläft ein Opa. Wir lassen ihn schlafen.', id);
+      b1.closeUp(false); await sleep(900, id);
+      b1.colour('sad');
+      b1.closeUp(true, b1.chamy);
+      await sleep(1800, id); // nothing is said until Chamy has turned dark blue
+      await say(N, 'Chamy is sad. Chamy wanted so much to sit there.', 'Chamy ist traurig. Chamy wollte so gern dort sitzen.', id);
+      await sleep(900, id);
+      b1.closeUp(false); await sleep(900, id);
+      b1.point();
+      await say('Leo', 'Look. There is another window. Shall we go there?', 'Schau, da ist noch ein Fenster. Gehen wir hin?', id);
+      await say(N, 'Can you find the other window?', 'Findest du das andere Fenster?', id);
+      await tap('🪟 ' + L('The other window', 'Das andere Fenster'), id, { el: b1.free });
+      await b1.cross(); alive(id);
+      b1.colour('green'); music('calm'); // nothing to explain, the child sees it
+      await sleep(2000, id);
+      return 'bim4';
+    },
+    // the answer to Chamy's secret, see story-bim4.js
+    bim4: async function (id) {
+      var w = window.ChamyBim4(svg, SFX);
+      var breath = w.breathe();
+      await say(N, 'Chamy is so excited and breathes on the window.', 'Chamy ist so aufgeregt und haucht an das Fenster.', id);
+      await breath; alive(id);
+      await say('Chamy', 'Oh! Now I can’t see it!', 'Oh! Jetzt sehe ich nichts mehr!', id);
+      await say(N, 'Wipe the window with your finger.', 'Wisch das Fenster mit dem Finger frei.', id);
+      var away = hint(140, 120, 120, 0);
+      function stopHint() { if (away) away(); away = null; }
+      w.onWipe(stopHint, pressButton);
+      await tap('👆 ' + L('Wipe the window', 'Das Fenster wischen'), id, {});
+      stopHint(); w.clear();
+      await sleep(1200, id);
+      await say('Chamy', 'There it is! The big wheel near Praterstern!', 'Da ist es! Das Riesenrad beim Praterstern!', id);
+      w.happy();
+      await sleep(1600, id);
+      await say(N, 'Not the seat Chamy wanted. But another window, and there is the wheel.', 'Nicht der Platz, den Chamy wollte. Aber ein anderes Fenster, und da ist das Riesenrad.', id);
+      await say(N, 'And you? Next time on the tram, who gets off first?', 'Und du? Wer steigt das nächste Mal in der Straßenbahn zuerst aus?', id);
+      await sleep(800, id); caption.textContent = '';
+      var end = await choose([L('Close', 'Schließen'), L('Play again', 'Noch einmal')], id);
+      if (end === 0) close(); else start();
+    },
     door: async function (id) {
       // 1. at the door (animated, see story-scene1.js)
       var s1 = window.ChamyScene1(svg, SFX);
@@ -596,14 +713,72 @@
       skipBtn.hidden = !NEXT[at];
       // a new picture fades in; the choice is asked over the picture that is already there
       svg.getAnimations().forEach(function (a) { a.cancel(); });
-      if (at !== 'choice') {
+      if (at !== 'choice' && at !== 'bim2') {
         svg.setAttribute('viewBox', '0 0 400 260');
         svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450 });
       }
       at = await SCENES[at](id, state);
       alive(id);
-      if (at && at !== 'choice') { svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); await sleep(300, id); }
+      if (at && at !== 'choice' && at !== 'bim2') { svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); await sleep(300, id); }
     }
+  }
+
+  // the tram: the two ways, see story-bim1.js
+  var BERGER = L('Mrs Berger', 'Frau Berger');
+  async function bimJump(b1, id) {
+    await b1.jumpIn(); alive(id);
+    await b1.spill(); alive(id); // first the child sees why
+    // then her surprised face, close, and we stay with her until we know how she feels
+    b1.lady('surprised');
+    b1.closeUp(true);
+    await sleep(900, id);
+    await say(BERGER, 'Oh! My apples!', 'Oh! Meine Äpfel!', id);
+    b1.lady('worried');
+    await say(N, 'How does Mrs Berger feel?', 'Wie fühlt sich Frau Berger?', id);
+    await sleep(1400, id);
+    await say(N, 'She is sad. She wanted to get off, and there was no room.', 'Sie ist traurig. Sie wollte aussteigen, aber es war kein Platz.', id);
+    b1.closeUp(false); await sleep(900, id);
+    b1.colour('shy');
+    await sleep(1600, id); // nothing is said until Chamy has turned blue
+    await say(N, 'Chamy is embarrassed.', 'Chamy ist verlegen.', id);
+    await say('Chamy', 'Oh. I did not see you. I’m sorry.', 'Oh. Ich habe dich nicht gesehen. Entschuldigung.', id);
+    await say(N, 'Let’s help. Can you find the three apples?', 'Helfen wir! Findest du die drei Äpfel?', id);
+    var left = b1.apples.slice(), counts = [['One!', 'Eins!'], ['Two!', 'Zwei!'], ['Three!', 'Drei!']];
+    for (var n = 0; n < 3; n++) {
+      var i = await choose(left.map(function () { return '🍎 ' + L('Pick up the apple', 'Apfel aufheben'); }), id,
+        left.map(function (el, k) { return { el: el, wait: k ? 6000 : 0 }; }));
+      b1.pick(left.splice(i, 1)[0]);
+      await say(ALL, counts[n][0], counts[n][1], id);
+    }
+    b1.lady('smile');
+    await say(BERGER, 'Thank you, that helps.', 'Danke, das hilft mir.', id);
+    b1.colour('green');
+    await sleep(1400, id);
+    await say(N, 'Let’s try once more. What can Chamy do now?', 'Versuchen wir es noch einmal. Was kann Chamy jetzt tun?', id);
+    // after the apology only the other way is offered
+    await tap('⏳ ' + L('Wait at the side', 'Zur Seite gehen und warten'), id, { at: [299, 236], icon: '✋⏳', hand: true });
+    caption.textContent = '';
+  }
+  async function bimWait(b1, id) {
+    b1.stepAside();
+    await sleep(900, id);
+    await say('Chamy', 'Waiting is hard.', 'Warten ist schwer.', id);
+    await say(N, 'Breathe out slowly with Chamy.', 'Puste mit Chamy ganz langsam aus.', id);
+    // in: only Chamy. out: Mrs Berger steps down, slowly, so waiting is seen to work
+    var breath = b1.breathe();
+    await sleep(1500, id);
+    await Promise.all([breath, b1.walkOut(2400)]); alive(id);
+    await say(N, 'First out, then in.', 'Zuerst raus, dann rein.', id);
+    b1.lady('glad');
+    await say(BERGER, 'Thank you for making room!', 'Danke, dass ihr Platz macht!', id);
+    b1.closeUp(true);
+    await say(N, 'How does Mrs Berger feel?', 'Wie fühlt sich Frau Berger?', id);
+    await sleep(1400, id);
+    await say(N, 'She is happy. She had room to get off.', 'Sie ist froh. Sie hatte Platz zum Aussteigen.', id);
+    b1.closeUp(false); await sleep(900, id);
+    b1.colour('happy'); music('calm');
+    await sleep(1600, id);
+    await say(N, 'When people get off first, everyone fits and no one gets pushed.', 'Wenn zuerst alle aussteigen, haben alle Platz und niemand wird geschubst.', id);
   }
 
   // animated, see story-scene4.js
@@ -747,6 +922,7 @@
     mouthpiece.src = BASE + 'assets/story/sfx/light.mp3';
     prime(mouthpiece);
     Object.keys(SFX).forEach(function (name) {
+      if (name === 'bim' || name === 'beep') return; // tones, not a recording
       if (!clips[name]) clips[name] = new Audio(BASE + 'assets/story/sfx/' + name + '.mp3');
       prime(clips[name]);
     });
@@ -767,7 +943,7 @@
     waiting = speaking = false;
     hush(); actions.innerHTML = ''; caption.textContent = '';
     if (!at) state = {};
-    story(id, at || 'door').catch(function (e) { if (e !== STOP) throw e; });
+    story(id, at || first).catch(function (e) { if (e !== STOP) throw e; });
   }
   function close() {
     run++; hush(); quietNow(); player.hidden = true; document.body.classList.remove('st-lock');
@@ -778,18 +954,33 @@
     state.shown = null;
     start(NEXT[current]);
   });
-  function openStory(e) {
+  var first = 'door'; // the first scene of the story that was opened
+  function openStory(e, scene) {
     opener = e.currentTarget;
+    first = scene || 'door';
+    player.setAttribute('aria-label', first === 'bim1' ? L('Story: Chamy and the tram', 'Geschichte: Chamy und die Straßenbahn')
+      : L('Story: Mila’s birthday', 'Geschichte: Milas Geburtstag'));
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC && !ac) ac = new AC();
     unlock();
     player.hidden = false; document.body.classList.add('st-lock');
     start();
   }
-  card.querySelector('.st-open').addEventListener('click', openStory);
+  card.querySelector('.st-open').addEventListener('click', function (e) { openStory(e); });
   // the same from the button next to the headline
   var heroPlay = document.querySelector('.hero-play');
-  if (heroPlay) heroPlay.addEventListener('click', openStory);
+  if (heroPlay) heroPlay.addEventListener('click', function (e) { openStory(e); });
+  // the tram story is only playable on this computer until it is finished
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    Array.prototype.forEach.call(grid.querySelectorAll('.story.placeholder'), function (c) {
+      var title = c.querySelector('h3'), soon = c.querySelector('.soon');
+      if (!soon || !/^(The tram|Die Straßenbahn)$/.test(title.textContent.trim())) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'clay-btn primary'; b.textContent = '▶ ' + L('Test scenes 1–5', 'Szene 1–5 testen');
+      b.onclick = function (e) { openStory(e, 'bim1'); };
+      soon.replaceWith(b);
+    });
+  }
   player.querySelector('.st-close').addEventListener('click', close);
   muteBtn.addEventListener('click', function () {
     muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊';
