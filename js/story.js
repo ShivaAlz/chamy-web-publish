@@ -781,7 +781,7 @@
     b1.lady('worried');
     await say(N, 'How does Mrs Berger feel?', 'Wie fühlt sich Frau Berger?', id);
     await sleep(1400, id);
-    await say(N, 'She is sad. She wanted to get off, and there was no room.', 'Sie ist traurig. Sie wollte aussteigen, aber es war kein Platz.', id);
+    await say(N, 'Mrs Berger is sad. She wanted to get off, and there was no room.', 'Frau Berger ist traurig. Sie wollte aussteigen, aber es war kein Platz.', id);
     b1.closeUp(false); await sleep(900, id);
     b1.colour('shy');
     b1.closeUp(true, b1.chamy);

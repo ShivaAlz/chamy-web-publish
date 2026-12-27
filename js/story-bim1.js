@@ -483,7 +483,9 @@
         cam.style.transition = 'transform ' + (calm ? 0 : 1.3) + 's ease-in-out';
         ride(!on);
         if (!on) { cam.style.transform = ''; return; }
-        var m = (what || $('.b1-face')).getBoundingClientRect(), k = svg.getScreenCTM().inverse(), a = svg.createSVGPoint();
+        var m = (what || $('.b1-face')).getBoundingClientRect(), a = svg.createSVGPoint();
+        // measured inside the camera, so a zoom that is still on its way back does not throw it off
+        var k = cam.getScreenCTM().inverse();
         a.x = m.left + m.width / 2; a.y = m.top + m.height * (!what ? .5 : far ? .35 : .42);
         a = a.matrixTransform(k);
         cam.style.transform = 'translate(200px,100px) scale(' + (!what ? 2.8 : far ? 1.35 : 1.9) + ') translate(' + -a.x + 'px,' + -a.y + 'px)';
