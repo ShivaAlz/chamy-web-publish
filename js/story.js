@@ -14,7 +14,7 @@
   card.className = 'clay story';
   card.style.setProperty('--c', '#C9A6E8');
   card.innerHTML =
-    '<div class="cover"><span class="ico" aria-hidden="true">🎂</span></div><div class="body">' +
+    '<div class="cover cover-img" aria-hidden="true" style="background-image:url(' + BASE + 'assets/story/cover-birthday.webp?v=2);background-position:center"></div><div class="body">' +
     '<h3>' + L('Mila’s birthday', 'Milas Geburtstag') + '</h3>' +
     '<p>' + L('Someone else’s big moment: waiting, asking and taking turns.', 'Der große Moment von jemand anderem: warten, fragen, sich abwechseln.') + '</p>' +
     '<button type="button" class="clay-btn primary st-open">▶ ' + L('Play', 'Spielen') + '</button></div>';
@@ -1026,6 +1026,12 @@
     b.type = 'button'; b.className = 'clay-btn primary st-open'; b.textContent = '▶ ' + L('Play', 'Spielen');
     b.onclick = function (e) { openStory(e, 'bim1'); };
     soon.replaceWith(b);
+    var cover = c.querySelector('.cover');
+    cover.textContent = ''; // the drawing replaces the tram emoji
+    cover.classList.add('cover-img');
+    cover.setAttribute('aria-hidden', 'true');
+    cover.style.backgroundImage = 'url(' + BASE + 'assets/story/cover-tram.webp?v=3)';
+    cover.style.backgroundPosition = 'center';
   });
   player.querySelector('.st-close').addEventListener('click', close);
   muteBtn.addEventListener('click', function () {
