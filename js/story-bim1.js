@@ -49,28 +49,31 @@
 
   function windowAt(x, w) { return '<rect x="' + x + '" y="100" width="' + w + '" height="46" rx="9" fill="#bfe3f5" ' + O + '/><path d="M' + (x + 8) + ' 138l16 -30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>'; }
   // asleep in the window seat from the start, so the child can see it is taken before anyone waits
-  function grandpa() {
-    var SKIN = '#f6cfae', LINE = 'stroke="#5a3b22" stroke-width="1.3" stroke-linejoin="round"';
+  // a young woman asleep in the window seat, head on one side; a loose strand hangs over her nose
+  function napper() {
+    var LINE = 'stroke="#5a3b22" stroke-width="1.3" stroke-linejoin="round"';
     return people('<clipPath id="b1-seat"><rect x="232" y="100" width="30" height="46" rx="9"/></clipPath><g clip-path="url(#b1-seat)">' +
-      '<path d="M231 146Q232 132 247 132Q262 132 263 146Z" fill="#7d8fb3" ' + LINE + '/>' +
-      grandpaHead() + '</g>');
+      '<path d="M231 146Q232 132 247 132Q262 132 263 146Z" fill="#a98ac9" ' + LINE + '/>' +
+      napperHead() + '</g>');
   }
-  function grandpaHead() {
-    var SKIN = '#f6cfae', LINE = 'stroke="#5a3b22" stroke-width="1.3" stroke-linejoin="round"';
+  function napperHead() {
+    var SKIN = '#f6cfae', HAIR = '#8a5233', LINE = 'stroke="#5a3b22" stroke-width="1.3" stroke-linejoin="round"';
     return '<g transform="rotate(-12 247 122)">' +
-      // ears, then the head
-      '<circle cx="236" cy="124" r="2.8" fill="' + SKIN + '" ' + LINE + '/><circle cx="258" cy="124" r="2.8" fill="' + SKIN + '" ' + LINE + '/>' +
+      // long hair behind, then the head
+      '<path d="M235 118Q233 106 247 106Q261 106 259 118Q261 132 264 138Q256 141 254 134L240 134Q238 141 230 138Q233 132 235 118Z" fill="' + HAIR + '" ' + LINE + '/>' +
       '<circle cx="247" cy="122" r="11" fill="' + SKIN + '" ' + LINE + '/>' +
-      // white tufts, bushy brows, shut eyes, warm cheeks
-      '<path d="M236 121q-4 -7 3 -9q-1 5 2 7ZM258 121q4 -7 -3 -9q1 5 -2 7Z" fill="#f1f0f5" ' + LINE + '/>' +
-      '<path d="M238.500 117.500q3.500 -3 6.500 -.500M249 117q3 -2.500 6.500 .500" fill="none" stroke="#5a3b22" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<path d="M238.500 117.500q3.500 -3 6.500 -.500M249 117q3 -2.500 6.500 .500" fill="none" stroke="#f1f0f5" stroke-width="1.4" stroke-linecap="round"/>' +
-      '<path d="M240 121q2.500 2.500 5 0M249 121q2.500 2.500 5 0" fill="none" stroke="#5a3b22" stroke-width="1.3" stroke-linecap="round"/>' +
-      '<g fill="#F5998C" opacity=".65"><ellipse cx="239.500" cy="125" rx="2.600" ry="1.800"/><ellipse cx="254.500" cy="125" rx="2.600" ry="1.800"/></g>' +
-      // a sleepy little smile under the big moustache, and a round nose on top
-      '<path d="M244.500 130q2.500 2 5 0" fill="none" stroke="#a6402f" stroke-width="1.2" stroke-linecap="round"/>' +
-      '<path class="b1-stache" style="transform-origin:247px 127px" d="M247 126q-4 -2 -8 2q4 4 8 0q4 4 8 0q-4 -4 -8 -2Z" fill="#f1f0f5" ' + LINE + '/>' +
-      '<ellipse cx="247" cy="124.500" rx="2.700" ry="2.300" fill="#efab90" ' + LINE + '/></g>' +
+      // fringe, shut eyes with lashes, warm cheeks
+      '<path d="M236 121Q235 109 248 110Q259 111 258 121Q254 115 251 114Q245 119 236 121Z" fill="' + HAIR + '" ' + LINE + '/>' +
+      '<path d="M239.500 122q2.500 2.500 5 0M249.500 122q2.500 2.500 5 0M239.500 122l-1.500 1M254.500 122l1.500 1" fill="none" stroke="#5a3b22" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<g fill="#F5998C" opacity=".65"><ellipse cx="240" cy="126" rx="2.600" ry="1.800"/><ellipse cx="254" cy="126" rx="2.600" ry="1.800"/></g>' +
+      // a little round open mouth and a small nose
+      '<ellipse cx="247" cy="129.500" rx="1.800" ry="1.500" fill="#a6402f"/>' +
+      '<path class="b1-nose" style="transform-origin:247px 125px" d="M245.800 124.500q1.200 1.800 2.600 .200" fill="none" stroke="#a9664a" stroke-width="1.1" stroke-linecap="round"/>' +
+      // headphones
+      '<path d="M236 121Q235 104 247 104Q259 104 258 121" fill="none" stroke="#3b4254" stroke-width="2.2"/>' +
+      '<rect x="233" y="118" width="5" height="9" rx="2.500" fill="#E8604C" ' + LINE + '/><rect x="256" y="118" width="5" height="9" rx="2.500" fill="#E8604C" ' + LINE + '/>' +
+      // the strand: it flies up with every snore and lands on her nose again
+      '<path class="b1-strand" style="transform-origin:250px 112px" d="M250 112Q253 119 248.500 123Q245.500 126 249 127.500" fill="none" stroke="' + HAIR + '" stroke-width="2" stroke-linecap="round"/></g>' +
       '<text class="b1-zz" x="254" y="110" font-size="9" font-weight="700" fill="#1f6f96">z<tspan font-size="7" dy="-4">z</tspan></text>';
   }
   function wheel(x) { return '<circle cx="' + x + '" cy="188" r="11" fill="#3b4254" ' + O + '/><circle cx="' + x + '" cy="188" r="4" fill="#cbd2dc"/>'; }
@@ -159,8 +162,6 @@
       // fluffy white fringe
       curl(277, 111, 6.5) + curl(299, 111, 6.5) + curl(288, 108.500, 7.500) +
       '<g fill="#F5998C" stroke="#5a3b22" stroke-width="1"><circle cx="297" cy="100" r="2.6"/><circle cx="301" cy="103" r="2.6"/><circle cx="297" cy="106" r="2.6"/><circle cx="294" cy="103" r="2.6"/></g><circle cx="297.500" cy="103" r="2" fill="#FFC928"/>' +
-      // hands to her cheeks when she is worried
-      '<g class="b1-cheeks" style="display:none"><circle cx="270" cy="137" r="4.500" fill="' + SKIN + '" ' + O + '/><circle cx="306" cy="137" r="4.500" fill="' + SKIN + '" ' + O + '/></g>' +
       // the shopping bag with three apples on top, and her other arm on its handle
       '<path d="M312 148V158" stroke="#5a3b22" stroke-width="3" stroke-linecap="round"/>' +
       '<rect x="304" y="157" width="21" height="23" rx="5" fill="#3f6fd1" ' + O + '/><path d="M305 166H324" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 3"/>' +
@@ -179,6 +180,10 @@
     }
     return '<clipPath id="b1-door"><rect x="268" y="96" width="60" height="90" rx="6"/></clipPath>' +
       '<g clip-path="url(#b1-door)"><rect x="268" y="96" width="60" height="90" fill="#fbe7bd"/><rect x="268" y="176" width="60" height="10" fill="#c9a97c"/>' +
+      // what the child sees on the way in: a seat, the rail with its hand loops, the yellow pole
+      '<rect x="277" y="147" width="24" height="9" rx="4" fill="#4a6fa5"/><path d="M280 156v20M298 156v20" stroke="#8d6248" stroke-width="2.5"/>' +
+      '<path d="M268 131H328M309 96V176" fill="none" stroke="#FFC928" stroke-width="3"/>' +
+      '<path d="M283 132v4M294 132v4" stroke="#8d6248" stroke-width="1.2"/><g fill="none" stroke="#8d6248" stroke-width="1.6"><circle cx="283" cy="139.500" r="3.500"/><circle cx="294" cy="139.500" r="3.500"/></g>' +
       berger() + half('b1-left', 268) + half('b1-right', 298) + '</g>' +
       '<rect x="268" y="96" width="60" height="90" rx="6" fill="none" ' + O + '/>' +
       // the button that opens it
@@ -197,7 +202,7 @@
       wheel(270) + wheel(330) + wheel(455) + wheel(520) +
       '<path d="M232 96Q232 76 254 76H570V186H240Q232 186 232 178Z" fill="#E8604C" ' + O + '/>' +
       '<path d="M234 94H570V152H232Z" fill="#fff5e6"/>' +
-      windowAt(232, 30) + '<g opacity=".6">' + grandpa() + '</g>' + windowAt(334, 52) + windowAt(394, 54) + windowAt(456, 56) + door() +
+      windowAt(232, 30) + '<g opacity=".6">' + napper() + '</g>' + windowAt(334, 52) + windowAt(394, 54) + windowAt(456, 56) + door() +
       '<circle cx="243" cy="170" r="6" fill="#fff3b0" ' + O + '/>' +
       // line number
       '<rect x="284" y="78" width="28" height="15" rx="4" fill="#1f2a44"/><text x="298" y="86" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#fff">1</text>' +
@@ -220,7 +225,19 @@
     svg.querySelectorAll('.l-pupil').forEach(function (p) { p.style.transform = 'translate(' + dir * 2.4 + 'px,' + (dir > 0 ? -1.2 : 0) + 'px)'; });
   };
 
-  // inside the tram: the sleeping grandpa on the left, the free window on the right
+  // the city going by behind an inside window; it repeats every 120 units, so the loop has no seam
+  function city(id, x) {
+    var left = x - 39, out = '';
+    for (var at = left - 120; at < left + 120; at += 120) {
+      out += '<rect x="' + at + '" y="92" width="34" height="70" rx="4" fill="#F6D7C3"/><rect x="' + (at + 40) + '" y="74" width="30" height="88" rx="4" fill="#E4D4F1"/>' +
+        '<g fill="#fff" opacity=".85">' + [[at + 7, 102], [at + 21, 102], [at + 7, 122], [at + 21, 122], [at + 45, 86], [at + 57, 86], [at + 45, 106], [at + 57, 106]].map(function (w) { return '<rect x="' + w[0] + '" y="' + w[1] + '" width="7" height="9" rx="2"/>'; }).join('') + '</g>' +
+        '<path d="M' + (at + 96) + ' 158v-30" stroke="#a9835f" stroke-width="5" stroke-linecap="round"/><circle cx="' + (at + 96) + '" cy="116" r="18" fill="#a9cf85"/>';
+    }
+    return '<clipPath id="' + id + '"><rect x="' + (left + 3) + '" y="41" width="72" height="114" rx="21"/></clipPath>' +
+      '<g clip-path="url(#' + id + ')"><g class="b3-city">' + out + '<rect x="' + (left - 120) + '" y="146" width="320" height="20" fill="#d9d2c6"/></g></g>';
+  }
+
+  // inside the tram: the sleeping woman on the left, the free window on the right
   function inside() {
     function big(x, what) { return '<g transform="translate(' + x + ' 98) scale(2.6) translate(-247 -123)">' + what + '</g>'; }
     function grown(x, what) { return '<g transform="translate(' + x + ' 209) scale(1.35) translate(' + -x + ' -209)">' + what + '</g>'; }
@@ -234,27 +251,27 @@
       // rail with hand loops
       '<path d="M-800 48H1200" stroke="#FFC928" stroke-width="6"/>' +
       [130, 175, 225, 270].map(function (x) { return '<path d="M' + x + ' 50v12" stroke="#5a3b22" stroke-width="3"/><circle cx="' + x + '" cy="69" r="7" fill="none" stroke="#5a3b22" stroke-width="3.5"/>'; }).join('') +
-      big(64, thin(windowAt(232, 30), 2.4, .8)) + grown(60, thin(seat(60), 2.4, 1.5) + sleeper()) +
-      '<g class="b3-free" style="cursor:pointer">' + big(340, thin(windowAt(232, 30), 2.4, .8)) + grown(340, thin(seat(340), 2.4, 1.5)) + '</g>' +
+      big(64, thin(windowAt(232, 30), 2.4, .8)) + city('b3-win-left', 64) + grown(60, thin(seat(60), 2.4, 1.5) + sleeper()) +
+      '<g class="b3-free" style="cursor:pointer">' + big(340, thin(windowAt(232, 30), 2.4, .8)) + city('b3-win-right', 340) + grown(340, thin(seat(340), 2.4, 1.5)) + '</g>' +
       '<path d="M294 35V208" stroke="#FFC928" stroke-width="7" stroke-linecap="round"/>';
   }
 
-  // the same grandpa seen whole: sitting, hands folded on his tummy, feet on the floor
+  // the same woman seen whole: sitting, hands folded on his tummy, feet on the floor
   function sleeper() {
     var SKIN = '#f6cfae';
     function limb(d, colour, width) {
       return '<path d="' + d + '" fill="none" stroke="#5a3b22" stroke-width="' + (width + 3) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"/>';
     }
-    var body = '<g class="b3-grandpa">' +
-      // coat, then legs bent at the knees, shoes
-      '<path d="M36 172Q36 126 60 126Q84 126 84 172Z" fill="#7d8fb3" ' + O + '/>' +
+    var body = '<g class="b3-napper">' +
+      // jumper, then legs bent at the knees, shoes
+      '<path d="M36 172Q36 126 60 126Q84 126 84 172Z" fill="#a98ac9" ' + O + '/>' +
       '<path d="M54 130L60 142L66 130Z" fill="#fff" ' + O + '/>' +
-      limb('M50 172L43 182V205', '#6b5b4b', 13) + limb('M70 172L77 182V205', '#6b5b4b', 13) +
-      '<ellipse cx="40" cy="209" rx="12" ry="6" fill="#4a3426" ' + O + '/><ellipse cx="80" cy="209" rx="12" ry="6" fill="#4a3426" ' + O + '/>' +
-      limb('M43 142Q34 162 55 163', '#7d8fb3', 9) + limb('M77 142Q86 162 65 163', '#7d8fb3', 9) +
+      limb('M50 172L43 182V205', '#5b7bb0', 13) + limb('M70 172L77 182V205', '#5b7bb0', 13) +
+      '<ellipse cx="40" cy="209" rx="12" ry="6" fill="#f4f1ea" ' + O + '/><ellipse cx="80" cy="209" rx="12" ry="6" fill="#f4f1ea" ' + O + '/>' +
+      limb('M43 142Q34 162 55 163', '#a98ac9', 9) + limb('M77 142Q86 162 65 163', '#a98ac9', 9) +
       '<circle cx="56" cy="163" r="6" fill="' + SKIN + '" ' + O + '/><circle cx="65" cy="163" r="6" fill="' + SKIN + '" ' + O + '/>' +
-      '<g transform="translate(60 108) scale(2.1) translate(-247 -123)">' + thin(thin(thin(grandpaHead(), 1.3, .75), 2.6, 1.9), 1.4, 1) + '</g></g>';
+      '<g transform="translate(60 108) scale(2.1) translate(-247 -123)">' + thin(thin(thin(napperHead(), 1.3, .75), 2.6, 1.9), 1.4, 1) + '</g></g>';
     return people(thin(body, 2.4, 1.5));
   }
 
@@ -374,6 +391,10 @@
       button.style.pointerEvents = 'none';
     }
 
+    function closeUpOff() { cam.style.transform = ''; }
+    // the city stands still while we look at a face
+    function ride(on) { svg.classList.toggle('b3-still', !on); }
+    ride(true);
     function show(sel, on) { $(sel).style.display = on ? '' : 'none'; }
     function show_(to) { ['green', 'shy', 'happy', 'sad'].forEach(function (c) { show('.b1-' + c, c === to); }); }
     function place(el, frames, ms, easing) {
@@ -390,7 +411,6 @@
         show('.b1-eyes', mood !== 'glad'); show('.b1-glad', mood === 'glad');
         show('.b1-brows', mood !== 'worried'); show('.b1-worrybrows', mood === 'worried');
         show('.b1-smile', mood === 'smile' || mood === 'glad'); show('.b1-oh', mood === 'surprised'); show('.b1-worry', mood === 'worried');
-        show('.b1-cheeks', mood === 'worried');
         if (mood === 'surprised') anim(lady, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(9deg)', offset: .3 }, { transform: 'rotate(0deg)' }], { duration: 900 });
       },
       // 'green' | 'shy' | 'happy'
@@ -459,11 +479,14 @@
       // a feeling is looked at from near; 'far' is only for showing who is there
       closeUp: function (on, what, far) {
         apples.forEach(function (el) { el.style.opacity = on ? 0 : 1; }); // they would lie across the caption
+        // slow enough to be seen moving in and out
+        cam.style.transition = 'transform ' + (calm ? 0 : 1.3) + 's ease-in-out';
+        ride(!on);
         if (!on) { cam.style.transform = ''; return; }
         var m = (what || $('.b1-face')).getBoundingClientRect(), k = svg.getScreenCTM().inverse(), a = svg.createSVGPoint();
         a.x = m.left + m.width / 2; a.y = m.top + m.height * (!what ? .5 : far ? .35 : .42);
         a = a.matrixTransform(k);
-        cam.style.transform = 'translate(200px,100px) scale(' + (far ? 1.35 : 1.9) + ') translate(' + -a.x + 'px,' + -a.y + 'px)';
+        cam.style.transform = 'translate(200px,100px) scale(' + (!what ? 2.8 : far ? 1.35 : 1.9) + ') translate(' + -a.x + 'px,' + -a.y + 'px)';
       },
       // the same moment again, door open, as if the child had not chosen yet
       stand: function () { line.style.transform = 'translateX(15px)'; slide(0); },
@@ -510,14 +533,34 @@
         look(16, 4);
         await wait(ms + 100);
       },
-      // the grandpa snores: his moustache flutters and the z's drift up
+      // she snores: the strand flies up, her nose twitches and the z's drift up
       snore: function () {
         sfx.snore();
-        each('.b3-grandpa .b1-stache', [{ transform: 'translateY(0px) scale(1)' }, { transform: 'translateY(1.8px) scale(1.25,1.15)' }, { transform: 'translateY(-.6px) scale(.92)' }, { transform: 'translateY(0px) scale(1)' }], { duration: 1000, iterations: 2 });
-        each('.b3-grandpa .b1-zz', [{ transform: 'translate(0px,3px)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'translate(5px,-7px)', opacity: 0 }], { duration: 1000, iterations: 2 });
+        each('.b3-napper .b1-strand', [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-75deg)', offset: .35 }, { transform: 'rotate(-55deg)', offset: .55 }, { transform: 'rotate(6deg)', offset: .85 }, { transform: 'rotate(0deg)' }], { duration: 1000, iterations: 2, easing: 'ease-in-out' });
+        each('.b3-napper .b1-nose', [{ transform: 'scale(1)' }, { transform: 'scale(1)', offset: .8 }, { transform: 'translateY(-1px) scale(1.5,.7)', offset: .9 }, { transform: 'scale(1)' }], { duration: 1000, iterations: 2 });
+        each('.b3-napper .b1-zz', [{ transform: 'translate(0px,3px)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'translate(5px,-7px)', opacity: 0 }], { duration: 1000, iterations: 2 });
+      },
+      // like the way into the party: the view moves into the open door and takes the child inside
+      goIn: async function () {
+        closeUpOff();
+        // Mrs Berger goes on her way, so the door is free
+        place(lady, [{ transform: lady.style.transform || 'translate(0px,0px)', opacity: 1 }, { transform: 'translate(120px,20px) scale(1.08)', opacity: 0 }], 700);
+        await wait(800);
+        if (!alive()) return;
+        sfx.door();
+        var from = [0, 0, 400, 260], to = [265, 92, 66, 43], t0 = null, ms = calm ? 1 : 1100;
+        await new Promise(function (done) {
+          requestAnimationFrame(function step(now) {
+            if (!alive()) return done();
+            if (t0 === null) t0 = now;
+            var k = Math.max(0, Math.min(1, (now - t0) / ms)); k = k * k * (3 - 2 * k);
+            svg.setAttribute('viewBox', from.map(function (v, i) { return (v + (to[i] - v) * k).toFixed(1); }).join(' '));
+            if (k < 1) requestAnimationFrame(step); else done();
+          });
+        });
       },
       // inside the tram (scene 4)
-      grandpa: $('.b3-grandpa'),
+      napper: $('.b3-napper'),
       free: $('.b3-free'),
       chamy: move,
       getOn: async function () {

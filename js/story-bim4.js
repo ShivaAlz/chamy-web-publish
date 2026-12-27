@@ -169,6 +169,23 @@
         anim(fog, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 });
         fog.setAttribute('opacity', 0);
       },
+      // sparkling star eyes: they sit on the pupils, so they look and blink with them
+      stars: function (on) {
+        svg.querySelectorAll('.b4-star').forEach(function (s) { s.remove(); });
+        if (!on) return;
+        var d = '';
+        for (var i = 0; i < 10; i++) {
+          var a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 23 : 52;
+          d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1);
+        }
+        svg.querySelectorAll('.b4-happy .s1-pupil > g').forEach(function (p) {
+          var star = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          star.setAttribute('class', 'b4-star');
+          star.innerHTML = '<path d="' + d + 'Z" fill="#fff3a0" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>';
+          p.appendChild(star);
+          anim(star, [{ transform: 'scale(.85) rotate(-8deg)' }, { transform: 'scale(1.12) rotate(8deg)' }], { duration: 650, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+        });
+      },
       happy: function () {
         sfx.happy();
         window.ChamyPoof(move, react, 'happy', function () {

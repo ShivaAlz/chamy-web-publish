@@ -49,3 +49,8 @@
 .st-actions button{pointer-events:auto}
 }
 @keyframes st-turn{0%,25%{transform:none}55%,85%{transform:rotate(-90deg)}100%{transform:none}}
+/* the ride: the city passes the inside windows, and waits while the child looks or chooses */
+.b3-city{animation:b3-city 7s linear infinite}
+.b3-still .b3-city,.st-still .b3-city{animation-play-state:paused}
+@keyframes b3-city{from{transform:translateX(0)}to{transform:translateX(120px)}}
+@media (prefers-reduced-motion:reduce){.b3-city{animation:none}}

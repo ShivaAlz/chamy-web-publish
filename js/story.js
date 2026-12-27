@@ -280,6 +280,7 @@
   function choose(labels, id, spots) {
     alive(id);
     waiting = true;
+    svg.classList.add('st-still');
     if (spots) tone([784, 1175], 0.13); // "now it is your turn"
     return new Promise(function (res) {
       var gone = [];
@@ -287,7 +288,7 @@
       labels.forEach(function (label, i) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'clay-btn st-choice' + (spots ? ' st-sr' : ''); b.textContent = label;
-        b.onclick = function () { waiting = false; gone.forEach(function (f) { f(); }); actions.innerHTML = ''; res(i); };
+        b.onclick = function () { waiting = false; svg.classList.remove('st-still'); gone.forEach(function (f) { f(); }); actions.innerHTML = ''; res(i); };
         actions.appendChild(b);
         if (spots && spots[i]) gone.push(place(spots[i], b, label));
       });
@@ -447,7 +448,7 @@
       await say('Chamy', 'I want to sit at the window. There is something I want to see!', 'Ich will beim Fenster sitzen. Ich möchte etwas sehen!', id);
       await say('Leo', 'What is it?', 'Was denn?', id);
       b1.secret();
-      await say('Chamy', 'A surprise!', 'Eine Überraschung!', id);
+      await say('Chamy', 'A surprise! You’ll see later!', 'Eine Überraschung! Das siehst du später!', id);
       await b1.arrive(); alive(id);
       await say(N, 'Here comes the tram. Can you ring the bell?', 'Da kommt die Straßenbahn. Kannst du klingeln?', id);
       await tap('🔔 ' + L('Ring the bell', 'Klingeln'), id, { el: b1.bell });
@@ -477,7 +478,7 @@
       caption.textContent = '';
       if (way === 0) {
         await bimJump(b1, id);
-        await bimWait(again(), id);
+        await bimWait(b1 = again(), id);
       } else {
         await bimWait(b1, id);
         await say(N, 'Would you like to see the other way?', 'Magst du auch den anderen Weg sehen?', id);
@@ -486,10 +487,11 @@
         if (other === 0) {
           b1 = again(); b1.tempt();
           await bimJump(b1, id);
-          await bimWait(again(), id);
+          await bimWait(b1 = again(), id);
         }
       }
       await sleep(800, id); caption.textContent = '';
+      await b1.goIn(); alive(id);
       return 'bim3';
       // a fresh picture of the same moment, the door already open
       function again() {
@@ -507,11 +509,11 @@
       await on; alive(id);
       music(null); // a feeling is coming
       b1.see();
-      b1.closeUp(true, b1.grandpa, true);
+      b1.closeUp(true, b1.napper, true);
       await sleep(700, id);
       b1.snore(); // first he is heard snoring
       await sleep(2100, id);
-      await say(N, 'A grandpa is sleeping in the window seat. We let him sleep.', 'Auf dem Platz beim Fenster schläft ein Opa. Wir lassen ihn schlafen.', id);
+      await say(N, 'A young woman is sleeping in the window seat. We let her sleep.', 'Auf dem Platz beim Fenster schläft eine junge Frau. Wir lassen sie schlafen.', id);
       b1.closeUp(false); await sleep(900, id);
       b1.colour('sad');
       b1.closeUp(true, b1.chamy);
@@ -542,12 +544,13 @@
       await tap('👆 ' + L('Wipe the window', 'Das Fenster wischen'), id, {});
       stopHint(); w.clear();
       await sleep(1200, id);
+      w.happy(); w.stars(true);
       await say('Chamy', 'There it is! The big wheel in Vienna!', 'Da ist es! Das Riesenrad in Wien!', id);
-      w.happy();
-      await sleep(1600, id);
-      await say(N, 'Not the seat Chamy wanted. But there is the wheel!', 'Nicht der Platz, den Chamy wollte. Aber da ist das Riesenrad!', id);
+      await sleep(1000, id);
+      await say(N, 'Chamy is happy, because there is the big wheel! Even from a different seat.', 'Chamy ist fröhlich, denn da ist das Riesenrad! Auch wenn es nicht der Wunschplatz ist.', id);
       hearts();
-      await say(N, 'Chamy is happy! Chamy waited, and everyone had room.', 'Chamy ist fröhlich! Chamy hat gewartet, und alle hatten Platz.', id);
+      await say(N, 'And Chamy waited, so everyone had room.', 'Und Chamy hat gewartet. So hatten alle Platz.', id);
+      w.stars(false); // calm eyes again for the talk with the grown-up
       await say(N, 'And you? When did you wait for everyone to get off?', 'Und du? Wann hast du gewartet, bis alle ausgestiegen sind?', id);
       await sleep(800, id); caption.textContent = '';
       var end = await choose([L('Close', 'Schließen'), L('Play again', 'Noch einmal')], id);
@@ -593,8 +596,8 @@
       s2.milaTalk(2600);
       setTimeout(function () { if (id === run) s2.milaPeek(); }, 1700);
       await say('Mila', 'Chamy! You’re all dotty! Ooh, what’s in the box?', 'Chamy! Du bist ja ganz getupft! Oh, was ist in der Schachtel?', id);
-      s2.secret(); await sleep(700, id); s2.chamyTalk(900);
-      await say('Chamy', 'A secret!', 'Ein Geheimnis!', id);
+      s2.secret(); await sleep(700, id); s2.chamyTalk(2600);
+      await say('Chamy', 'A secret! You’ll see later!', 'Ein Geheimnis! Das siehst du später!', id);
       s2.dream(); s2.milaTalk(2600);
       await say('Mila', 'I already know my wish for the candles!', 'Ich weiß schon, was ich mir bei den Kerzen wünsche!', id);
       await sleep(900, id);
@@ -754,6 +757,7 @@
       skipBtn.hidden = !NEXT[at];
       // a new picture fades in; the choice is asked over the picture that is already there
       svg.getAnimations().forEach(function (a) { a.cancel(); });
+      svg.classList.remove('st-still');
       if (at !== 'choice' && at !== 'bim2') {
         svg.setAttribute('viewBox', '0 0 400 260');
         svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450 });
@@ -810,21 +814,19 @@
     await sleep(900, id);
     await say('Chamy', 'Waiting is hard.', 'Warten ist schwer.', id);
     await say(N, 'Breathe out slowly with Chamy.', 'Puste mit Chamy ganz langsam aus.', id);
-    // in: only Chamy. out: Mrs Berger steps down, slowly, so waiting is seen to work
+    // each word comes with its half of the breath. in: only Chamy. out: Mrs Berger steps down, so waiting is seen to work
     var breath = b1.breathe();
-    await sleep(1500, id);
-    await Promise.all([breath, b1.walkOut(2400)]); alive(id);
-    await say(N, 'First out, then in.', 'Zuerst raus, dann rein.', id);
+    say(N, 'Breathe in…', 'Einatmen…', id).catch(function () {}); // not awaited: the breath sets the pace
+    await sleep(1450, id);
+    await Promise.all([say(N, '…and out.', '…und ausatmen.', id), breath, b1.walkOut(2400)]); alive(id);
     b1.lady('glad');
+    // the thanks is what makes Chamy happy
+    b1.colour('happy'); music('calm');
     await say(BERGER, 'Thank you for making room!', 'Danke, dass ihr Platz macht!', id);
     b1.closeUp(true);
     await say(N, 'How does Mrs Berger feel?', 'Wie fühlt sich Frau Berger?', id);
     await sleep(1400, id);
-    await say(N, 'She is happy. She had room to get off.', 'Sie ist froh. Sie hatte Platz zum Aussteigen.', id);
-    b1.closeUp(false); await sleep(900, id);
-    b1.colour('happy'); music('calm');
-    b1.closeUp(true, b1.chamy);
-    await sleep(1800, id);
+    await say(N, 'Mrs Berger is happy. She had room to get off.', 'Sie ist froh. Sie hatte Platz zum Aussteigen.', id);
     b1.closeUp(false); await sleep(900, id);
     await say(N, 'When people get off first, everyone fits and no one gets pushed.', 'Wenn zuerst alle aussteigen, haben alle Platz und niemand wird geschubst.', id);
   }
@@ -1030,7 +1032,7 @@
     cover.textContent = ''; // the drawing replaces the tram emoji
     cover.classList.add('cover-img');
     cover.setAttribute('aria-hidden', 'true');
-    cover.style.backgroundImage = 'url(' + BASE + 'assets/story/cover-tram.webp?v=3)';
+    cover.style.backgroundImage = 'url(' + BASE + 'assets/story/cover-tram.webp?v=4)';
     cover.style.backgroundPosition = 'center';
   });
   player.querySelector('.st-close').addEventListener('click', close);
