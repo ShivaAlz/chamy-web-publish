@@ -1,5 +1,7 @@
 /* Story player */
-.st-open{font-size:16px;padding:11px 20px;margin-top:auto}
+/* the play buttons sit on one line at the bottom of their cards, however long the text above */
+.story .body:has(.st-open){flex:1;display:flex;flex-direction:column}
+.st-open{font-size:16px;padding:11px 20px;margin-top:auto;align-self:flex-start}
 .st-lock{overflow:hidden}
 .st-overlay{position:fixed;inset:0;z-index:100;display:flex;padding:12px;background:rgba(31,42,68,.6);overflow:auto}
 .st-overlay[hidden]{display:none}

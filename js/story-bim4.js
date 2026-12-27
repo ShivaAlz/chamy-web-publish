@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var O = 'stroke="#5a3b22" stroke-width="2.4" stroke-linejoin="round"';
+  var O = 'stroke="#b08e74" stroke-width="2.4" stroke-linejoin="round"';
   var WIN = { x: 40, y: 22, w: 320, h: 180 };
   var WHEEL = { x: 236, y: 106, r: 66 };
   var CARS = 12;
@@ -57,12 +57,12 @@
       '<g class="b4-fog" opacity="0" mask="url(#b4-wipe)">' + rect('fill="#eef3f6"') +
       '<g fill="#fff"><circle cx="110" cy="80" r="46" opacity=".8"/><circle cx="220" cy="130" r="62" opacity=".7"/><circle cx="300" cy="70" r="40" opacity=".8"/></g>' +
       '<g fill="#cfdde6"><circle cx="86" cy="52" r="3"/><circle cx="188" cy="66" r="2.5"/><circle cx="262" cy="96" r="3.5"/><circle cx="322" cy="150" r="3"/><circle cx="160" cy="160" r="2.5"/></g></g></g>' +
-      rect('fill="none" stroke="#5a3b22" stroke-width="11"') + rect('fill="none" stroke="#E8604C" stroke-width="6"') +
+      rect('fill="none" stroke="#b08e74" stroke-width="11"') + rect('fill="none" stroke="#E8604C" stroke-width="6"') +
       '<rect class="b4-hit" x="' + WIN.x + '" y="' + WIN.y + '" width="' + WIN.w + '" height="' + WIN.h + '" fill="transparent" style="touch-action:none;cursor:pointer"/>' +
       // Chamy in front, never in the way of the finger
       '<g pointer-events="none">' + window.ChamySvg.defs() +
       '<rect x="36" y="140" width="100" height="86" rx="22" fill="#3f5f8d" ' + O + '/>' +
-      '<path d="M46 232V254M128 232V254" stroke="#5a3b22" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M46 232V254M128 232V254" stroke="#b08e74" stroke-width="7" stroke-linecap="round"/>' +
       '<rect x="24" y="212" width="126" height="24" rx="12" fill="#4a6fa5" ' + O + '/>' +
       '<g class="b4-move"><g transform="translate(32 94) scale(.36)"><g class="b4-react" style="transform-origin:160px 340px">' +
       '<g class="b4-green">' + window.ChamySvg.draw('green') + window.ChamyLips + '</g>' +
@@ -156,7 +156,7 @@
           var p = point(e);
           draw('line', { x1: last.x, y1: last.y, x2: p.x, y2: p.y, stroke: '#000', 'stroke-width': 52, 'stroke-linecap': 'round' });
           last = p;
-          if (Date.now() - squeak > 450) { squeak = Date.now(); sfx.whoosh(); }
+          if (Date.now() - squeak > 650) { squeak = Date.now(); sfx.squeak(); }
           rub(p, 34);
         };
         hit.onpointerup = hit.onpointercancel = function () { last = null; };

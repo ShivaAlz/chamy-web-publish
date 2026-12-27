@@ -14,6 +14,20 @@
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, calm ? 0 : ms); }); }
 
+  // grown-ups and the things indoors are drawn small and then enlarged, so their outlines start thinner,
+  // to end up as fine as Chamy's and Leo's
+  function thin(markup, from, to) { return markup.split('stroke-width="' + from + '"').join('stroke-width="' + to + '"'); }
+
+  // Chamy keeps the strongest outline; people get a softer one, things a softer one still
+  var PEOPLE_LINE = '#8d6248', THING_LINE = '#b08e74';
+  // outlines and limbs turn softer; eyes, brows and mouths stay dark (renamed, so things() leaves them alone)
+  function people(markup) {
+    return markup.replace(/stroke="#5a3b22"( stroke-width="([\d.]+)")?( stroke-linejoin)?/g, function (all, has, width, join) {
+      return all.replace('#5a3b22', join || +width >= 6 ? PEOPLE_LINE : '#5a3b21');
+    });
+  }
+  function things(markup, line) { return markup.split('#5a3b22').join(line || THING_LINE); }
+
   function street() {
     var houses = [[-330, 70, '#F6D7C3'], [-240, 96, '#E4D4F1'], [-150, 60, '#FBE7B5'], [-60, 92, '#F6D7C3'], [30, 72, '#E4D4F1'], [120, 100, '#FBE7B5'], [210, 78, '#F6D7C3'], [300, 94, '#E4D4F1'], [390, 66, '#FBE7B5'], [480, 90, '#F6D7C3'], [570, 74, '#E4D4F1']]
       .map(function (h) {
@@ -37,9 +51,9 @@
   // asleep in the window seat from the start, so the child can see it is taken before anyone waits
   function grandpa() {
     var SKIN = '#f6cfae', LINE = 'stroke="#5a3b22" stroke-width="1.3" stroke-linejoin="round"';
-    return '<clipPath id="b1-seat"><rect x="232" y="100" width="30" height="46" rx="9"/></clipPath><g clip-path="url(#b1-seat)">' +
+    return people('<clipPath id="b1-seat"><rect x="232" y="100" width="30" height="46" rx="9"/></clipPath><g clip-path="url(#b1-seat)">' +
       '<path d="M231 146Q232 132 247 132Q262 132 263 146Z" fill="#7d8fb3" ' + LINE + '/>' +
-      grandpaHead() + '</g>';
+      grandpaHead() + '</g>');
   }
   function grandpaHead() {
     var SKIN = '#f6cfae', LINE = 'stroke="#5a3b22" stroke-width="1.3" stroke-linejoin="round"';
@@ -55,9 +69,9 @@
       '<g fill="#F5998C" opacity=".65"><ellipse cx="239.500" cy="125" rx="2.600" ry="1.800"/><ellipse cx="254.500" cy="125" rx="2.600" ry="1.800"/></g>' +
       // a sleepy little smile under the big moustache, and a round nose on top
       '<path d="M244.500 130q2.500 2 5 0" fill="none" stroke="#a6402f" stroke-width="1.2" stroke-linecap="round"/>' +
-      '<path d="M247 126q-4 -2 -8 2q4 4 8 0q4 4 8 0q-4 -4 -8 -2Z" fill="#f1f0f5" ' + LINE + '/>' +
+      '<path class="b1-stache" style="transform-origin:247px 127px" d="M247 126q-4 -2 -8 2q4 4 8 0q4 4 8 0q-4 -4 -8 -2Z" fill="#f1f0f5" ' + LINE + '/>' +
       '<ellipse cx="247" cy="124.500" rx="2.700" ry="2.300" fill="#efab90" ' + LINE + '/></g>' +
-      '<text x="254" y="110" font-size="9" font-weight="700" fill="#1f6f96">z<tspan font-size="7" dy="-4">z</tspan></text>';
+      '<text class="b1-zz" x="254" y="110" font-size="9" font-weight="700" fill="#1f6f96">z<tspan font-size="7" dy="-4">z</tspan></text>';
   }
   function wheel(x) { return '<circle cx="' + x + '" cy="188" r="11" fill="#3b4254" ' + O + '/><circle cx="' + x + '" cy="188" r="4" fill="#cbd2dc"/>'; }
 
@@ -114,7 +128,7 @@
         '<circle cx="' + (x + 1.4) + '" cy="123.8" r="1.4" fill="#fff"/>' ;
     }
     function curl(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + HAIR + '" ' + O + '/>'; }
-    return '<g class="b1-lady" style="transform-origin:288px 186px">' +
+    var lady = '<g class="b1-lady" style="transform-origin:288px 186px">' +
       // legs and shoes
       '<path d="M281 172V181M295 172V181" stroke="' + SKIN + '" stroke-width="6"/>' +
       '<ellipse cx="279" cy="183" rx="7" ry="4" fill="#8a3f55" ' + O + '/><ellipse cx="297" cy="183" rx="7" ry="4" fill="#8a3f55" ' + O + '/>' +
@@ -128,7 +142,7 @@
       // hair behind, with a bun and a little flower
       curl(288, 101, 8.5) + curl(271, 119, 8) + curl(305, 119, 8) + curl(273, 131, 6) + curl(303, 131, 6) +
       // face
-      '<ellipse cx="288" cy="125" rx="18" ry="18" fill="' + SKIN + '" ' + O + '/>' +
+      '<ellipse class="b1-face" cx="288" cy="125" rx="18" ry="18" fill="' + SKIN + '" ' + O + '/>' +
       '<ellipse cx="276" cy="134" rx="4" ry="2.8" fill="#F5998C" opacity=".7"/><ellipse cx="300" cy="134" rx="4" ry="2.8" fill="#F5998C" opacity=".7"/>' +
       '<g class="b1-eyes">' + eye(280.5) + eye(295.5) + '</g>' +
       // glasses, on in every mood
@@ -155,6 +169,7 @@
       '<path d="M300 147Q310 146 312 148" fill="none" stroke="#5a3b22" stroke-width="7.5" stroke-linecap="round"/><path d="M300 147Q310 146 312 148" fill="none" stroke="' + COAT + '" stroke-width="4.5" stroke-linecap="round"/>' +
       '<circle cx="312" cy="148" r="3.5" fill="' + SKIN + '" ' + O + '/>' +
       '<circle cx="309" cy="182" r="3.5" fill="#3b4254"/><circle cx="320" cy="182" r="3.5" fill="#3b4254"/></g>';
+    return people(thin(thin(lady, 2.4, 1.4), 7.5, 7));
   }
 
   // the doorway: inside, the lady, and two sliding halves that are cut off at the frame
@@ -219,8 +234,8 @@
       // rail with hand loops
       '<path d="M-800 48H1200" stroke="#FFC928" stroke-width="6"/>' +
       [130, 175, 225, 270].map(function (x) { return '<path d="M' + x + ' 50v12" stroke="#5a3b22" stroke-width="3"/><circle cx="' + x + '" cy="69" r="7" fill="none" stroke="#5a3b22" stroke-width="3.5"/>'; }).join('') +
-      big(64, windowAt(232, 30)) + grown(60, seat(60) + sleeper()) +
-      '<g class="b3-free" style="cursor:pointer">' + big(340, windowAt(232, 30)) + grown(340, seat(340)) + '</g>' +
+      big(64, thin(windowAt(232, 30), 2.4, .8)) + grown(60, thin(seat(60), 2.4, 1.5) + sleeper()) +
+      '<g class="b3-free" style="cursor:pointer">' + big(340, thin(windowAt(232, 30), 2.4, .8)) + grown(340, thin(seat(340), 2.4, 1.5)) + '</g>' +
       '<path d="M294 35V208" stroke="#FFC928" stroke-width="7" stroke-linecap="round"/>';
   }
 
@@ -228,10 +243,10 @@
   function sleeper() {
     var SKIN = '#f6cfae';
     function limb(d, colour, width) {
-      return '<path d="' + d + '" fill="none" stroke="#5a3b22" stroke-width="' + (width + 4) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+      return '<path d="' + d + '" fill="none" stroke="#5a3b22" stroke-width="' + (width + 3) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"/>';
     }
-    return '<g class="b3-grandpa">' +
+    var body = '<g class="b3-grandpa">' +
       // coat, then legs bent at the knees, shoes
       '<path d="M36 172Q36 126 60 126Q84 126 84 172Z" fill="#7d8fb3" ' + O + '/>' +
       '<path d="M54 130L60 142L66 130Z" fill="#fff" ' + O + '/>' +
@@ -239,13 +254,14 @@
       '<ellipse cx="40" cy="209" rx="12" ry="6" fill="#4a3426" ' + O + '/><ellipse cx="80" cy="209" rx="12" ry="6" fill="#4a3426" ' + O + '/>' +
       limb('M43 142Q34 162 55 163', '#7d8fb3', 9) + limb('M77 142Q86 162 65 163', '#7d8fb3', 9) +
       '<circle cx="56" cy="163" r="6" fill="' + SKIN + '" ' + O + '/><circle cx="65" cy="163" r="6" fill="' + SKIN + '" ' + O + '/>' +
-      '<g transform="translate(60 108) scale(2.1) translate(-247 -123)">' + grandpaHead() + '</g></g>';
+      '<g transform="translate(60 108) scale(2.1) translate(-247 -123)">' + thin(thin(thin(grandpaHead(), 1.3, .75), 2.6, 1.9), 1.4, 1) + '</g></g>';
+    return people(thin(body, 2.4, 1.5));
   }
 
   function markup(indoors) {
     function lips(face) { return window.ChamyLips.replace('class="lips"', 'class="lips" data-face="' + face + '"').replace(/stroke="[^"]*"/, 'stroke="' + (face === 'shy' ? '#155a7a' : '#8a5206') + '"'); }
-    return '<g class="b1-cam" style="transform-origin:0 0;transition:transform .8s ease-in-out">' + (indoors ? inside() : street() + SIGN + tram()) +
-      '<g class="b3-leo"><g class="b1-leo" transform="translate(' + (indoors ? 262 : 178) + ' 133) scale(.85)">' + leo() + '</g></g>' +
+    return '<g class="b1-cam" style="transform-origin:0 0;transition:transform .8s ease-in-out">' + (indoors ? things(inside()) : things(street() + SIGN) + things(tram(), PEOPLE_LINE)) + // the red tram needs more contrast
+      '<g class="b3-leo"><g class="b1-leo" transform="translate(' + (indoors ? 262 : 178) + ' 133) scale(.85)">' + people(leo()) + '</g></g>' +
       '<g transform="translate(' + (indoors ? 96 : 84) + ' 220) scale(.85) translate(-96 -220)"><g class="b1-go" style="transform-origin:96px 220px"><ellipse cx="96" cy="220" rx="52" ry="7" fill="#000" opacity=".12"/>' +
       '<g class="b1-move"><g transform="translate(24 62) scale(.46)"><g class="b1-react" style="transform-origin:160px 340px;transition:transform .5s ' + SPRING + '"><g class="b1-breathe" style="transform-origin:160px 340px">' +
       window.ChamySvg.defs() +
@@ -291,6 +307,29 @@
     // the tail is never quite still
     each('.b1-tail', [{ transform: 'rotate(-3deg)' }, { transform: 'rotate(4deg)' }], { duration: 1600, iterations: Infinity, direction: 'alternate' });
     var friend = window.MilaPuppet.control($('.b1-leo'));
+    // Chamy turns round, curls the tail around the last apple and flicks it into the bag
+    async function tailPick(el, i) {
+      var ax = APPLES[i][0], ay = APPLES[i][1];
+      var from = new DOMMatrix(go.style.transform || 'none').m41, to = (ax - 95) / .85 - 42.9;
+      function at(x, y, side, offset) { return { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + side + ',1)', offset: offset }; }
+      function fruit(x, y, size, offset) { return { transform: 'translate(' + (x - ax) + 'px,' + (y - ay) + 'px) scale(' + size + ')', offset: offset }; }
+      var time = { duration: 2400 };
+      leoLooks(-1);
+      sfx.hop();
+      anim(go, [at(from, 0, 1, 0), at((from + to) / 2, -26, -1, .14), at(to, 10, -1, .3), at(to, 10, -1, .62), at(to, 0, -1, .72), at(from, 0, 1, 1)], time);
+      each('.b1-tail', [{ transform: 'rotate(0deg)', offset: 0 }, { transform: 'rotate(-40deg)', offset: .34 }, { transform: 'rotate(-40deg)', offset: .46 }, { transform: 'rotate(25deg)', offset: .62 }, { transform: 'rotate(0deg)', offset: 1 }], time);
+      anim(el, [fruit(ax, ay, 1, 0), fruit(ax, ay, 1, .32), fruit(ax, 204, 1, .42), fruit(ax, 204, 1, .46), fruit(ax - 22, 182, 1, .62), fruit(ax - 22, 172, 1, .72),
+        fruit((ax + 315) / 2, 108, 1.3, .83), fruit(337, 134, .5, .93), fruit(337, 134, .5, 1)], { duration: 2400, fill: 'forwards' });
+      await wait(1000);
+      if (!alive()) return;
+      sfx.boing();
+      await wait(1250);
+      if (!alive()) return;
+      el.style.display = 'none';
+      show('.b1-bagapples', true);
+      sfx.pop();
+      await wait(250);
+    }
     friend.face('smile'); // mouth closed until he speaks
 
     var breathing = false; // eyes stay shut through a slow breath
@@ -405,9 +444,10 @@
         setTimeout(function () { if (alive()) sfx.beep(); }, 900);
         await wait(1300);
       },
-      // one apple goes back into the bag
+      // one apple goes back into the bag; answers a promise for the last one
       pick: function (el) {
         var i = apples.indexOf(el), dx = 337 - APPLES[i][0], dy = 134 - APPLES[i][1];
+        if (apples.every(function (a) { return a === el || a.style.display === 'none'; })) return tailPick(el, i);
         sfx.pop();
         anim(el, [{ transform: 'translate(0px,0px) scale(1)' }, { transform: 'translate(' + dx * .5 + 'px,' + (dy - 30) + 'px) scale(1.4)', offset: .5 },
           { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.5)' }], { duration: 600 });
@@ -416,13 +456,14 @@
           if (apples.every(function (a) { return a.style.display === 'none'; })) show('.b1-bagapples', true);
         }, 580);
       },
-      closeUp: function (on, what) {
+      // a feeling is looked at from near; 'far' is only for showing who is there
+      closeUp: function (on, what, far) {
         apples.forEach(function (el) { el.style.opacity = on ? 0 : 1; }); // they would lie across the caption
-        var m = (what || lady || cam).getBoundingClientRect(), k = svg.getScreenCTM().inverse(), a = svg.createSVGPoint();
         if (!on) { cam.style.transform = ''; return; }
-        a.x = m.left + m.width / 2; a.y = m.top + m.height * .35;
+        var m = (what || $('.b1-face')).getBoundingClientRect(), k = svg.getScreenCTM().inverse(), a = svg.createSVGPoint();
+        a.x = m.left + m.width / 2; a.y = m.top + m.height * (!what ? .5 : far ? .35 : .42);
         a = a.matrixTransform(k);
-        cam.style.transform = 'translate(200px,100px) scale(1.35) translate(' + -a.x + 'px,' + -a.y + 'px)';
+        cam.style.transform = 'translate(200px,100px) scale(' + (far ? 1.35 : 1.9) + ') translate(' + -a.x + 'px,' + -a.y + 'px)';
       },
       // the same moment again, door open, as if the child had not chosen yet
       stand: function () { line.style.transform = 'translateX(15px)'; slide(0); },
@@ -469,10 +510,18 @@
         look(16, 4);
         await wait(ms + 100);
       },
+      // the grandpa snores: his moustache flutters and the z's drift up
+      snore: function () {
+        sfx.snore();
+        each('.b3-grandpa .b1-stache', [{ transform: 'translateY(0px) scale(1)' }, { transform: 'translateY(1.8px) scale(1.25,1.15)' }, { transform: 'translateY(-.6px) scale(.92)' }, { transform: 'translateY(0px) scale(1)' }], { duration: 1000, iterations: 2 });
+        each('.b3-grandpa .b1-zz', [{ transform: 'translate(0px,3px)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'translate(5px,-7px)', opacity: 0 }], { duration: 1000, iterations: 2 });
+      },
       // inside the tram (scene 4)
       grandpa: $('.b3-grandpa'),
       free: $('.b3-free'),
       chamy: move,
+      // the colour Chamy arrives with, without a change to watch
+      wear: function (to) { colour = to; show_(to); },
       getOn: async function () {
         place(go, [{ transform: 'translate(-190px,0px)' }, { transform: 'translate(95px,0px)' }], 1500);
         place($('.b3-leo'), [{ transform: 'translate(-230px,0px)' }, { transform: 'translate(0px,0px)' }], 1500);
