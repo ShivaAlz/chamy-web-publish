@@ -19,7 +19,8 @@
     }
     // same colour change as in the other scenes: the yellow drawing fades in over the green one
     var colour = '<defs>' + mask('s8-in', '<rect class="s8-new" x="-40" y="-40" width="380" height="430" fill="#fff" opacity="0"/>') + '</defs>' +
-      '<g mask="url(#s8-in)"><image href="' + BASE + 'assets/story/chamy-happy.webp" width="300" height="350"/>' + lid(112, 131) + lid(229, 128) +
+      '<g mask="url(#s8-in)"><image class="s8-tail" href="' + BASE + 'assets/story/chamy-happy-tail.webp" width="300" height="350" style="transform-origin:80px 303px"/>' +
+      '<image href="' + BASE + 'assets/story/chamy-happy-notail.webp" width="300" height="350"/>' + lid(112, 131) + lid(229, 128) +
       // the yellow drawing has its own, painted smile: these open it wider while Chamy talks
       '<path class="lips" data-face="happy" fill="#933c10" stroke="#933c10" stroke-width="4" stroke-linejoin="round" style="display:none"/>' +
       '<path class="lips" data-face="happy-tongue" fill="#f47352" style="display:none"/></g>';
@@ -88,6 +89,10 @@
       $('.s8-limb').setAttribute('d', 'M' + left.join('L') + 'L' + right.join('L') + 'Z');
       $('.s8-paw').setAttribute('transform', 'translate(' + hand[0] + ' ' + hand[1] + ') rotate(' + turn + ') scale(1.32)');
     }
+    // the happy tail swings behind the body
+    function wag() {
+      anim($('.s8-tail'), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0deg)' }], { duration: 900, iterations: 4 });
+    }
     function raiseArm() {
       var base = $('.s8-breathe > image'), arm = $('.s8-arm'), whole = base.getAttribute('href');
       var DOWN = { e: [209, 295], h: [200, 333], turn: 0 }, UP = { e: [262, 290], h: [262, 226], turn: 180 };
@@ -128,6 +133,19 @@
           look(14, 8); mila.lean(-10); turnKey(3, 420); sfx.windup();
           anim(body, [{ transform: 'rotate(0) translateY(0)' }, { transform: 'rotate(-7deg) translateY(-9px)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(0) translateY(0)' }], { duration: 500, iterations: 2 });
         }, calm ? 0 : 900);
+      },
+      // Mila has fun with her frog, so that there is something to want
+      enjoy: function () {
+        look(14, 9);
+        [0, 800, 1600].forEach(function (t, i) {
+          setTimeout(function () {
+            if (!alive()) return;
+            sfx.hop(); mila.raise(i % 2 ? 20 : 70, i % 2 ? -70 : -20, 260);
+            anim(frog, [{ transform: place(0) }, { transform: 'translate(' + (SPOTS[0][0] - 34) + 'px,' + (SPOTS[0][1] - 58) + 'px) rotate(' + (i % 2 ? 14 : -14) + 'deg)' }, { transform: place(0) }], { duration: 650 });
+            anim($('.s8-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0px)' }], { duration: 420 });
+          }, calm ? 0 : t);
+        });
+        setTimeout(function () { if (alive()) mila.raise(0, 0); }, 2600);
       },
       // Chamy would love to play too: leans over, big eyes
       want: function () {
@@ -207,7 +225,12 @@
       // Chamy's turn: yellow, hops for joy, Mila claps
       happy: function () {
         yellow = true; sfx.happy(); look(14, 6);
-        window.ChamyPoof($('.s8-move'), react, 'happy', function () { if (alive()) $('.s8-new').setAttribute('opacity', 1); });
+        window.ChamyPoof($('.s8-move'), react, 'happy', function () {
+          if (!alive()) return;
+          $('.s8-new').setAttribute('opacity', 1);
+          $('.s8-breathe > image').style.visibility = 'hidden'; // or the green tail would show behind the wag
+          wag();
+        });
         anim($('.s8-move'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-20px)' }, { transform: 'translateY(0px)' }], { duration: 480, iterations: 3, delay: 800 });
         mila.raise(60, -60, 300);
         sfx.jump(); anim($('.s8-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0px)' }], { duration: 420, iterations: 3 });
@@ -215,7 +238,7 @@
       },
       // confetti for Mila
       party: function () {
-        sfx.cheer(); mila.raise(110, -110);
+        sfx.cheer(); mila.raise(110, -110); wag();
         var colours = ['#FFC928', '#F5998C', '#9CCB5B', '#C9A6E8', '#6DC3E3'];
         for (var i = 0; i < 40; i++) {
           var c = s.make('rect', { x: 15 + (i * 97) % 370, y: -12, width: 6, height: 9, rx: 1.5, fill: colours[i % 5], opacity: 0, style: 'transform-box:fill-box;transform-origin:center' }, 4200);

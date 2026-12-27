@@ -538,6 +538,9 @@
       // 6. my turn (animated, see story-scene8.js)
       var s8 = window.ChamyScene8(svg, SFX);
       s8.play();
+      await sleep(2000, id);
+      s8.enjoy();
+      await say(N, 'Mila is playing with her frog.', 'Mila spielt mit ihrem Frosch.', id);
       await sleep(1500, id);
       s8.want();
       await say('Chamy', 'I want a turn too.', 'Ich möchte auch mal.', id);
@@ -627,7 +630,7 @@
     await sleep(1800, id);
     s4.calmAgain();
     await sleep(1000, id); // let the colour change land
-    await say(N, 'Chamy is calm.', 'Chamy ist ruhig.', id);
+    await say(N, 'Chamy is calm again.', 'Chamy ist wieder ruhig.', id);
   }
   // animated, see story-scene5.js
   async function wait(id) {
