@@ -563,7 +563,8 @@
       },
       // inside the tram (scene 4)
       napper: $('.b3-napper'),
-      free: $('.b3-free'),
+      // only the pane: the city moving behind it is hidden by a clip but would still pull the guide away
+      free: $('.b3-free > g'),
       chamy: move,
       getOn: async function () {
         place(go, [{ transform: 'translate(-190px,0px)' }, { transform: 'translate(95px,0px)' }], 1500);
