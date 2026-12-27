@@ -74,22 +74,45 @@
     happy: function () { tone([523, 659, 784], 0.12); },
     shy: function () { tone([440, 370, 311], 0.2); },
     snore: function () { tone([90, 80], 0.35, 'sawtooth'); },
-    squeak: function () { tone([900, 1300], 0.06, 'triangle'); }
+    squeak: function () { tone([900, 1300], 0.06, 'triangle'); },
+    // the playground: silent if the recording is missing
+    birds: function () {},
+    jingle: function () {},
+    creak: function () {},
+    pebbles: function () {},
+    sniff: function () {},
+    // the funny ones: two laughs, a call from the swing, a slide whistle and a springy snap
+    emilLaugh: function () {},
+    chamyLaugh: function () {},
+    wheee: function () {},
+    whistle: function () {},
+    sproing: function () {},
+    intro: function () {} // Chamy's own little tune at the start of every story
   };
+  var SOFT = { birds: 0.45, creak: 0.25, pebbles: 0.5, jingle: 0.6 };
 
   // Recorded effects (assets/story/sfx); the beeps above are only the fallback if a file is missing
   var clips = {};
   Object.keys(SFX).forEach(function (name) {
     var beep = SFX[name];
     SFX[name] = function () {
-      if (muted) return;
+      if (muted || (name === 'creak' && speaking)) return; // no creaking over a voice
       var sound = clips[name] || (clips[name] = new Audio(BASE + 'assets/story/sfx/' + name + '.mp3'));
-      sound.volume = 0.85; // clearly heard, the music makes room for voices and effects
+      sound.volume = SOFT[name] || 0.85; // clearly heard, the music makes room for voices and effects
       sound.currentTime = 0;
       var playing = sound.play();
       if (playing) playing.catch(function (e) { if (e.name === 'NotSupportedError') beep(); });
     };
   });
+
+  // one push of the swing: each one higher than the one before
+  SFX.push = function (n) {
+    if (muted) return;
+    var sound = new Audio(BASE + 'assets/story/sfx/whoosh.mp3');
+    sound.preservesPitch = false;
+    sound.playbackRate = 0.85 + n * 0.18;
+    var playing = sound.play(); if (playing) playing.catch(function () {});
+  };
 
   SFX.beep = function () { [0, 260, 520].forEach(function (ms) { setTimeout(function () { tone([1400], 0.12); }, ms); }); };
   SFX.bim = function () { tone([988, 784], 0.16); setTimeout(function () { tone([988, 784], 0.16); }, 420); };
@@ -97,7 +120,7 @@
   // Background music: very quiet, quieter still while someone speaks, and silent
   // during decisions, explanations and feelings (no music() = silence)
   var LEVEL = { calm: 0.2, party: 0.11 };
-  var SCENE_MUSIC = { door: 'calm', party: 'party', candles: 'party', guess: 'party', knock: 'party', turn: 'calm', bim1: 'calm', bim2: 'calm', bim3: 'calm', bim4: 'calm' };
+  var SCENE_MUSIC = { door: 'calm', party: 'party', candles: 'party', guess: 'party', knock: 'party', turn: 'calm', bim1: 'calm', bim2: 'calm', bim3: 'calm', bim4: 'calm', swing1: 'calm', swing2: 'calm', swing4: 'calm', swing5: 'calm' };
   var tracks = {}, playing = null, speaking = false, line = 0, fader = null;
   function music(name) {
     playing = name || null;
@@ -176,7 +199,22 @@
     }).catch(function () { return null; });
   }
   function shape(who, k) {
-    if (who === 'Leo' && svg.querySelector('.b1-leo')) {
+    if (who === 'Emil') {
+      var face = svg.querySelector('.sw-rider:not([style*=none]) .sw-emil') || svg.querySelector('.sw-step .sw-emil');
+      if (!face) return;
+      var feeling = face.getAttribute('data-face');
+      if (feeling === 'sad' || feeling === 'joy') {
+        var moving = face.querySelector(feeling === 'sad' ? '.k-frown' : '.k-big');
+        moving.style.transform = k > 0.08 ? 'scaleY(' + (1 + k * 0.5).toFixed(2) + ')' : '';
+        return;
+      }
+      var rest = feeling === 'hope' ? '.m-hope' : '.m-smile';
+      face.querySelector('.k-o').style.display = 'none';
+      face.querySelector('.m-smile').style.display = 'none';
+      face.querySelector('.m-hope').style.display = 'none';
+      face.querySelector('.m-grin').style.display = k > 0.08 ? '' : 'none';
+      if (k <= 0.08) face.querySelector(rest).style.display = '';
+    } else if (who === 'Leo' && svg.querySelector('.b1-leo')) {
       // his mouth opens with the voice and is a closed smile the rest of the time
       var boy = svg.querySelector('.b1-leo'), open = k > 0.08, grin = boy.querySelector('.m-grin');
       grin.style.display = open ? '' : 'none';
@@ -203,7 +241,7 @@
   function lipSync(who, level) {
     // in the tram story Leo turns his eyes to whoever is talking with him
     if (window.ChamyLeoLook && (who === 'Chamy' || who === 'Leo' || who === BERGER)) window.ChamyLeoLook(svg, who === BERGER ? 1 : -1);
-    if (who !== 'Chamy' && who !== 'Mila' && who !== 'Leo' && who !== BERGER && who !== ALL) return function () {};
+    if (who !== 'Chamy' && who !== 'Mila' && who !== 'Leo' && who !== 'Emil' && who !== BERGER && who !== ALL) return function () {};
     var on = true, k = 0, t0 = performance.now(), mine = run;
     (function step() {
       if (!on || mine !== run) return;
@@ -241,10 +279,13 @@
   }
 
   // Shows one line and reads it aloud; waits for the voice, or reading time if there is none
+  var tuneEnds = 0; // the first line waits for the tune
   function say(who, en, de, id) {
     var mine = ++line;
     speaking = true;
-    return speak(who, en, de, id).finally(function () { if (mine === line) speaking = false; });
+    var wait = tuneEnds - Date.now();
+    var told = wait > 0 && !muted ? sleep(wait, id).then(function () { return speak(who, en, de, id); }) : speak(who, en, de, id);
+    return told.finally(function () { if (mine === line) speaking = false; });
   }
   function speak(who, en, de, id) {
     alive(id);
@@ -260,7 +301,7 @@
     var spoken = new Promise(function (res) {
       var u = new SpeechSynthesisUtterance(text);
       u.voice = voice(); u.lang = u.voice.lang; u.rate = 0.92;
-      u.pitch = who === 'Chamy' ? 1.25 : who === 'Mila' || who === 'Leo' ? 1.15 : 1; // strong pitch changes sound robotic
+      u.pitch = who === 'Chamy' ? 1.25 : who === 'Mila' || who === 'Leo' || who === 'Emil' ? 1.15 : 1; // strong pitch changes sound robotic
       var stop = lipSync(who, chatter);
       function done() { stop(); res(); }
       u.onend = u.onerror = done;
@@ -438,8 +479,188 @@
   // The story is a chain of scenes. Each one returns the name of the next,
   // and NEXT says where the "next scene" button jumps to.
   var count = L(['One', 'Two', 'Three', 'Four', 'Five'], ['Eins', 'Zwei', 'Drei', 'Vier', 'Fünf']);
-  var NEXT = { door: 'party', party: 'candles', candles: 'choice', choice: 'blow', blow: 'wait', wait: 'guess', guess: 'knock', knock: 'turn', bim1: 'bim2', bim2: 'bim3', bim3: 'bim4' };
+  var NEXT = { door: 'party', party: 'candles', candles: 'choice', choice: 'blow', blow: 'wait', wait: 'guess', guess: 'knock', knock: 'turn', bim1: 'bim2', bim2: 'bim3', bim3: 'bim4', swing1: 'swing2', swing2: 'swing3', swing3: 'swing4', swing4: 'swing5' };
   var SCENES = {
+    // "Chamy and the Swing" (third story, in progress: see story-swing.js)
+    swing1: async function (id) {
+      var w = window.ChamySwing1(svg, SFX);
+      SFX.birds();
+      await w.enter(); alive(id);
+      await say(N, 'Chamy is going to the playground in the Prater.', 'Chamy geht auf den Spielplatz im Prater.', id);
+      w.secret();
+      await say('Chamy', 'I have something secret in my bag. I will show you later!', 'Ich habe etwas Geheimes in meiner Tasche. Ich zeige es dir später!', id);
+      await w.fall(); alive(id);
+      await say(N, 'A leaf is falling. Tap it!', 'Da fällt ein Blatt. Tipp es an!', id);
+      await tap('🍃 ' + L('Tap the leaf', 'Blatt antippen'), id, { el: w.leaf });
+      await w.snatch(); alive(id);
+      var spat = w.spit();
+      await say('Chamy', 'Pfff! Leaf!', 'Pfff! Ein Blatt!', id);
+      await spat; alive(id);
+      SFX.chamyLaugh();
+      w.laugh();
+      await sleep(1300, id);
+      await w.toGate(); alive(id);
+      await sleep(500, id); caption.textContent = '';
+      return 'swing2';
+    },
+    swing2: async function (id, st) {
+      var w = window.ChamySwing2(svg, SFX);
+      SFX.birds();
+      await w.enter(); alive(id);
+      await say(N, 'Samira is swinging. Emil is waiting.', 'Samira schaukelt. Emil wartet.', id);
+      w.excited();
+      await say('Emil', 'I counted so many leaves. Soon it’s my turn!', 'Ich habe schon so viele Blätter gezählt. Gleich bin ich dran!', id);
+      w.love();
+      await say('Chamy', 'The swing! I love the swing!', 'Die Schaukel! Ich liebe Schaukeln!', id);
+      await w.fall(); alive(id);
+      await tap('🍃 ' + L('Tap the leaf', 'Blatt antippen'), id, { el: w.leaf });
+      await w.snatch(); alive(id);
+      var spat = w.spit();
+      await say('Chamy', 'Pfff! Again!', 'Pfff! Schon wieder!', id);
+      await spat; alive(id);
+      var stopped = w.stop();
+      await say(N, 'The swing stops. Samira gets off.', 'Die Schaukel bleibt stehen. Samira steigt ab.', id);
+      await stopped; alive(id);
+      music(null); // a decision is coming
+      w.reach();
+      await sleep(1200, id);
+      await say(N, 'Chamy wants to swing. Emil wants to swing too.', 'Chamy will schaukeln. Emil will auch schaukeln.', id);
+      w.offer(0);
+      await say(N, 'What should Chamy do? Hop on now,', 'Was soll Chamy tun? Gleich draufhüpfen', id);
+      w.offer(1);
+      await say(N, 'or go behind Emil?', 'oder sich hinter Emil stellen?', id);
+      var picked = choose([L('Hop on now', 'Gleich draufhüpfen'), L('Go behind Emil', 'Hinter Emil stellen')], id, [{}, {}]);
+      w.cards.forEach(function (c, i) { c.onclick = function () { var b = actions.querySelectorAll('button')[i]; if (b) b.click(); }; });
+      var way = await picked;
+      w.cards.forEach(function (c) { c.onclick = null; });
+      await w.picked(way); alive(id);
+      caption.textContent = '';
+      st.w = w; st.way = way; st.shown = 'swing2';
+      return 'swing3';
+    },
+    // the two ways, on the same picture as the question
+    swing3: async function (id, st) {
+      var w = st.shown === 'swing2' && st.w, way = st.way;
+      if (!w) { // after a skip the question is set up and asked again, without the words
+        w = window.ChamySwing2(svg, SFX);
+        w.ready(); w.offer(0); w.offer(1);
+        var asked = choose([L('Hop on now', 'Gleich draufhüpfen'), L('Go behind Emil', 'Hinter Emil stellen')], id, [{}, {}]);
+        w.cards.forEach(function (c, i) { c.onclick = function () { var b = actions.querySelectorAll('button')[i]; if (b) b.click(); }; });
+        way = await asked;
+        await w.picked(way); alive(id);
+      }
+      w.hideCards();
+      st.shown = null;
+      // what the next scene needs: Chamy's colour, and whether yellow was seen
+      st.colour = way === 0 ? 'green' : 'happy';
+      st.yellow = way !== 0;
+      if (way === 0) {
+        await swingJump(w, id);
+      } else {
+        await swingBehind(w, id);
+        await say(N, 'Would you like to see the other way?', 'Magst du auch den anderen Weg sehen?', id);
+        w.offer(0); w.offer(2);
+        var asking = choose(['🤸 ' + L('Show me', 'Zeig es mir'), '▶️ ' + L('Go on', 'Weiter')], id, [{}, {}]);
+        var two = [w.cards[0], w.cards[2]];
+        two.forEach(function (c, i) { c.onclick = function () { var b = actions.querySelectorAll('button')[i]; if (b) b.click(); }; });
+        var other = await asking;
+        two.forEach(function (c) { c.onclick = null; });
+        w.hideCards();
+        if (other === 0) {
+          caption.textContent = '';
+          w = window.ChamySwing2(svg, SFX); w.ready();
+          svg.setAttribute('viewBox', '0 0 400 260');
+          svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450 });
+          // a spoken bridge: the story goes back to the other way
+          await say(N, 'Let’s see: Chamy hops on right away.', 'Schauen wir: Chamy hüpft gleich drauf.', id);
+          st.colour = 'green';
+          await swingJump(w, id);
+        }
+      }
+      await sleep(900, id); caption.textContent = '';
+      st.w = w; st.shown = 'swing3';
+      return 'swing4';
+    },
+    // everyone gets a turn: Emil swings, the child pushes and counts
+    swing4: async function (id, st) {
+      var w = st.shown === 'swing3' && st.w, colour = st.colour, seen = st.yellow;
+      st.shown = null;
+      if (!w) { w = window.ChamySwing2(svg, SFX); w.ready(); colour = 'green'; seen = false; }
+      await w.takeSeats(); alive(id);
+      await say(N, 'Let’s push Emil. Tap the swing three times.', 'Schubsen wir Emil an. Tipp dreimal auf die Schaukel.', id);
+      var counts = [['One!', 'Eins!'], ['Two!', 'Zwei!'], ['Three!', 'Drei!']];
+      for (var n = 0; n < 3; n++) {
+        await tap('👐 ' + L('Push', 'Anschubsen'), id, { el: w.target, wait: n ? 3000 : 0 });
+        w.push(n + 1);
+        await say(ALL, counts[n][0], counts[n][1], id);
+      }
+      SFX.emilLaugh();
+      w.laugh('emil');
+      await sleep(2000, id);
+      await say('Emil', 'Now it’s your turn, Chamy!', 'Jetzt bist du dran, Chamy!', id);
+      await say(N, 'Everyone gets a turn, one after the other.', 'Alle kommen dran, einer nach dem anderen.', id);
+      await w.camera('beside'); alive(id);
+      if (colour !== 'happy') { // after the other way Chamy is still yellow: nothing to say
+        w.colour('happy');
+        await sleep(1400, id);
+        if (seen) await say(N, 'Chamy turns yellow again.', 'Chamy wird wieder gelb.', id);
+        else await say(N, 'Chamy turns yellow.', 'Chamy wird gelb.', id);
+        await sleep(900, id);
+        await say(N, 'Chamy is happy.', 'Chamy ist fröhlich.', id);
+      }
+      await sleep(1400, id);
+      await w.camera('wide'); alive(id);
+      await sleep(600, id); caption.textContent = '';
+      st.w = w; st.shown = 'swing4';
+      return 'swing5';
+    },
+    // the secret: Chamy swings, Emil pushes, the pinwheel
+    swing5: async function (id, st) {
+      var w = st.shown === 'swing4' && st.w;
+      st.shown = null;
+      if (!w) { w = window.ChamySwing2(svg, SFX); w.ready(); }
+      await w.chamyOn('happy'); alive(id);
+      w.reveal();
+      await w.camera('seat'); alive(id);
+      await say('Chamy', 'My secret!', 'Mein Geheimnis!', id);
+      await w.camera('wide'); alive(id);
+      await say('Emil', 'Now I push you!', 'Jetzt schubse ich dich an!', id);
+      await say(N, 'Help Emil push Chamy, and watch.', 'Hilf Emil, Chamy anzuschubsen, und schau.', id);
+      for (var n = 1; n <= 2; n++) {
+        await tap('👐 ' + L('Push', 'Anschubsen'), id, { el: w.target, wait: n > 1 ? 3000 : 0 });
+        w.pushChamy(n);
+        await sleep(1700, id);
+      }
+      await w.ooh(); alive(id);
+      await say(ALL, 'Oooh!', 'Oooh!', id);
+      await sleep(900, id);
+      await w.settle(); alive(id);
+      await w.fall(); alive(id);
+      var out = w.reachOut();
+      await say(N, 'Oh no, the tongue! Call out: Stop, tongue!', 'Oh nein, die Zunge! Ruf: Stopp, Zunge!', id);
+      await out; alive(id);
+      // a call cannot be heard, so after a while the tongue stops anyway
+      var heard = setTimeout(function () { if (waiting && run === id) pressButton(); }, 6000);
+      await tap('✋ ' + L('Stop, tongue!', 'Stopp, Zunge!'), id, { el: w.tongue });
+      clearTimeout(heard);
+      await w.pullBack(); alive(id);
+      SFX.chamyLaugh(); SFX.emilLaugh();
+      w.laugh('chamy'); w.laugh('emil');
+      await sleep(2000, id);
+      await say('Emil', 'Can I blow it too?', 'Darf ich auch einmal pusten?', id);
+      await say('Chamy', 'Yes, here! Now you!', 'Ja, hier! Jetzt du!', id);
+      await w.give(); alive(id);
+      await tap('💨 ' + L('Blow', 'Pusten'), id, { el: w.pinwheel() });
+      await w.blow(); alive(id);
+      SFX.emilLaugh();
+      w.laugh('emil');
+      await sleep(2000, id);
+      await say(N, 'And you? How do you feel when you have to wait?', 'Und du? Wie fühlst du dich, wenn du warten musst?', id);
+      await sleep(2500, id); caption.textContent = '';
+      w.playOn();
+      var end = await choose([L('Close', 'Schließen'), L('Play again', 'Noch einmal')], id);
+      if (end === 0) close(); else start();
+    },
     // "Chamy and the Tram" (second story, in progress: see story-bim1.js)
     bim1: async function (id, st) {
       var b1 = window.ChamyBim1(svg, SFX);
@@ -758,14 +979,64 @@
       // a new picture fades in; the choice is asked over the picture that is already there
       svg.getAnimations().forEach(function (a) { a.cancel(); });
       svg.classList.remove('st-still');
-      if (at !== 'choice' && at !== 'bim2') {
+      if (at !== 'choice' && at !== 'bim2' && !/^swing[345]$/.test(at)) {
         svg.setAttribute('viewBox', '0 0 400 260');
         svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450 });
       }
       at = await SCENES[at](id, state);
       alive(id);
-      if (at && at !== 'choice' && at !== 'bim2') { svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); await sleep(300, id); }
+      if (at && at !== 'choice' && at !== 'bim2' && !/^swing[345]$/.test(at)) { svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); await sleep(300, id); }
     }
+  }
+
+  // the swing: the two ways, see story-swing2.js
+  async function swingJump(w, id) {
+    await w.jumpOn(); alive(id);
+    w.cry(); // first the face, then the words
+    await w.camera('emil'); alive(id);
+    await sleep(1200, id);
+    await say('Emil', 'But… it was my turn.', 'Aber… ich war doch dran.', id);
+    await say(N, 'How does Emil feel?', 'Wie fühlt sich Emil?', id);
+    await sleep(1600, id);
+    await say(N, 'Emil is sad. Why is Emil sad?', 'Emil ist traurig. Warum ist Emil traurig?', id);
+    await sleep(1600, id);
+    await say('Emil', 'I waited so long. And now someone else is on the swing.', 'Ich habe so lange gewartet. Und jetzt sitzt jemand anderer auf der Schaukel.', id);
+    await w.camera('wide'); alive(id);
+    w.colour('shy');
+    await sleep(1200, id);
+    await say(N, 'Chamy turns light blue.', 'Chamy wird hellblau.', id);
+    await sleep(900, id);
+    await say(N, 'Chamy is embarrassed.', 'Chamy ist verlegen.', id);
+    await say('Chamy', 'Oh, Emil. You were first. I’m sorry.', 'Oh, Emil. Du warst zuerst da. Entschuldigung.', id);
+    w.dry();
+    await sleep(900, id);
+    await say(N, 'Chamy gets off. Where is Chamy’s place? Tap it.', 'Chamy steigt ab. Wo ist Chamys Platz? Tipp darauf.', id);
+    w.showPlace();
+    await tap('👣 ' + L('Behind Emil', 'Hinter Emil'), id, { el: w.place });
+    await w.jumpBack(); alive(id);
+    await say('Chamy', 'After you, it’s my turn.', 'Nach dir bin ich dran.', id);
+    await w.wipe(); alive(id);
+    await sleep(700, id);
+    w.joy();
+    w.colour('green'); music('calm'); // nothing to explain, the child sees it
+    await sleep(2000, id);
+  }
+  async function swingBehind(w, id) {
+    w.fidget();
+    await say('Chamy', 'Waiting is hard. After you, it’s my turn.', 'Warten ist schwer. Nach dir bin ich dran.', id);
+    w.joy();
+    await w.camera('emil'); alive(id);
+    await say(N, 'Emil is happy. Why is Emil happy?', 'Emil ist fröhlich. Warum ist Emil fröhlich?', id);
+    await sleep(1600, id);
+    // the thanks, so the child hears why Chamy becomes happy
+    await say('Emil', 'Thank you for waiting!', 'Danke, dass du gewartet hast!', id);
+    await w.camera('chamy'); alive(id);
+    w.colour('happy'); music('calm');
+    await sleep(1400, id);
+    await say(N, 'Chamy turns yellow.', 'Chamy wird gelb.', id);
+    await sleep(900, id);
+    await say(N, 'Chamy is happy because Emil is so happy.', 'Chamy ist fröhlich, weil Emil sich so freut.', id);
+    await w.camera('wide'); alive(id);
   }
 
   // the tram: the two ways, see story-bim1.js
@@ -920,6 +1191,19 @@
       el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)' }, { transform: 'scale(.95)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 700, composite: 'add' });
     });
   }
+  // the yellow face already laughs open, so it only quivers; the green one opens its mouth
+  function ownMouth(group, yellow) {
+    var smile = group.querySelector('.cs-mouth'), open = group.querySelector('.sw-mouth');
+    var mouth = yellow ? smile : open;
+    if (!yellow) {
+      if (open.style.display !== 'none') return; // open already
+      smile.style.display = 'none'; open.style.display = ''; open.style.transform = 'scale(1,1)';
+      setTimeout(function () { open.style.display = 'none'; open.style.transform = 'scaleY(.1)'; smile.style.display = ''; }, 1200);
+    }
+    mouth.style.transformBox = yellow ? 'fill-box' : '';
+    if (yellow) mouth.style.transformOrigin = '50% 0%';
+    mouth.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.05,.7)' }, { transform: 'scale(1,1)' }], { duration: 300, iterations: 4 });
+  }
   svg.addEventListener('pointerdown', function (e) {
     if (speaking) { listenEar(); return; }
     if (waiting && !e.target.closest('[style*="cursor"]')) nudge();
@@ -932,8 +1216,17 @@
       mila.querySelector('.m-body').animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0px)' }], { duration: 330, iterations: 2, composite: 'add' });
       SFX.sparkle();
     } else if (chamy) {
-      var body = chamy.querySelector('[class$="-breathe"]');
+      // on the playground Chamy has no breathing layer, and is not ticklish while
+      // embarrassed or with the tongue out
+      var swing = chamy.classList.contains('sw-react'), yellowNow = false;
+      if (swing) {
+        var out = svg.querySelector('.sw-tongue'), shy = chamy.querySelector('.sw-shy');
+        if ((out && out.style.display !== 'none') || shy.style.display !== 'none') return;
+        yellowNow = chamy.querySelector('.sw-happy').style.display !== 'none';
+      }
+      var body = swing ? chamy : chamy.querySelector('[class$="-breathe"]');
       if (!body) return;
+      var skin = yellowNow ? '#fbcf22' : '#b6d869', edge = yellowNow ? '#8a5206' : '#3f5f12';
       tickledAt = Date.now();
       // the whole body laughs: squashes, hops and wobbles
       body.animate([[0, 0, 1, 1], [0, -7, 1.08, .9], [-16, 6, .94, 1.08], [0, -5, 1.09, .9], [-13, 5, .95, 1.07], [0, -3, 1.06, .93], [-7, 2, .98, 1.03], [0, 0, 1, 1]].map(function (k) {
@@ -944,12 +1237,14 @@
       if (!yellow || getComputedStyle(yellow).opacity === '0') {
         var face = shapeIn(body, 'g', { 'pointer-events': 'none' });
         [[114, 131], [228, 130]].forEach(function (c) {
-          shapeIn(face, 'ellipse', { cx: c[0], cy: c[1], rx: 37, ry: 40, fill: '#b6d869' });
-          shapeIn(face, 'path', { d: 'M' + (c[0] - 28) + ' ' + (c[1] + 9) + 'Q' + c[0] + ' ' + (c[1] - 24) + ' ' + (c[0] + 28) + ' ' + (c[1] + 9), fill: 'none', stroke: '#3f5f12', 'stroke-width': 7, 'stroke-linecap': 'round' });
+          shapeIn(face, 'ellipse', { cx: c[0], cy: c[1], rx: 37, ry: 40, fill: skin });
+          shapeIn(face, 'path', { d: 'M' + (c[0] - 28) + ' ' + (c[1] + 9) + 'Q' + c[0] + ' ' + (c[1] - 24) + ' ' + (c[0] + 28) + ' ' + (c[1] + 9), fill: 'none', stroke: edge, 'stroke-width': 7, 'stroke-linecap': 'round' });
         });
         var mouth = shapeIn(face, 'g', {});
+        if (swing) ownMouth(chamy.querySelector(yellowNow ? '.sw-happy' : '.sw-green'), yellowNow);
+        mouth.style.display = swing ? 'none' : '';
         mouth.style.transformOrigin = '170px 180px';
-        shapeIn(mouth, 'path', { d: 'M121 174Q170 214 219 174Q212 246 170 246Q128 246 121 174Z', fill: '#8c2f2a', stroke: '#3f5f12', 'stroke-width': 5, 'stroke-linejoin': 'round' });
+        shapeIn(mouth, 'path', { d: 'M121 174Q170 214 219 174Q212 246 170 246Q128 246 121 174Z', fill: '#8c2f2a', stroke: edge, 'stroke-width': 5, 'stroke-linejoin': 'round' });
         shapeIn(mouth, 'ellipse', { cx: 170, cy: 228, rx: 24, ry: 12, fill: '#f27d93' });
         mouth.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.72)' }, { transform: 'scaleY(1.05)' }], { duration: 270, iterations: 4 });
         setTimeout(function () { face.remove(); }, 1200);
@@ -958,7 +1253,7 @@
         var blush = shapeIn(body, 'ellipse', { cx: x, cy: 172, rx: 25, ry: 17, fill: '#ff8fa3', opacity: 0, 'pointer-events': 'none' });
         blush.animate([{ opacity: 0 }, { opacity: .75, offset: .2 }, { opacity: .75, offset: .7 }, { opacity: 0 }], { duration: 1100 }).onfinish = function () { blush.remove(); };
       });
-      SFX.giggle();
+      if (swing) SFX.chamyLaugh(); else SFX.giggle();
     }
   });
   // little hearts float up when Chamy and Mila are happy together
@@ -996,16 +1291,132 @@
   }
 
   /* ---------- open and close ---------- */
-  function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); if (clip) clip.pause(); }
+  function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); if (clip) clip.pause(); if (clips.intro) clips.intro.pause(); }
+  // The opening, in step with the tune: the story's own green Chamy boings up, licks
+  // over face, eyes and head, ends up cross-eyed, and fades away with the background.
+  var curtain = null;
+  function drawCurtain() { if (curtain) curtain.remove(); curtain = null; }
+  function opening() {
+    var LONG = 3900; // every movement shares this clock, keys are [seconds, look]
+    function play(el, keys, more) {
+      var frames = keys.map(function (k) { var f = { offset: k[0] * 1000 / LONG }; for (var p in k[1]) f[p] = k[1][p]; return f; });
+      var opts = { duration: LONG, fill: 'both' };
+      for (var p in more) opts[p] = more[p];
+      return el.animate(frames, opts);
+    }
+    function add(parent, tag, css) { var el = parent.appendChild(document.createElement(tag)); el.style.cssText = css; return el; }
+    var c = curtain = document.createElement('div');
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;background:#cfeaf7';
+    // a slowly turning sunburst and a hill to sit on
+    var rays = add(c, 'div', 'position:absolute;left:50%;top:50%;width:250vmax;height:250vmax;margin:-125vmax 0 0 -125vmax;background:repeating-conic-gradient(#ffffff80 0 9deg,#ffffff00 9deg 20deg)');
+    rays.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(45deg)' }], { duration: LONG, fill: 'both' });
+    add(c, 'div', 'position:absolute;left:-25%;right:-25%;top:calc(50% + min(30vw,23vh,170px));bottom:-40%;border-radius:50% 50% 0 0/22% 22% 0 0;background:#c3e29a');
+    var box = add(c, 'div', 'position:absolute;left:50%;top:50%;width:min(72vw,52vh,400px);aspect-ratio:4/5;transform:translate(-50%,-50%)');
+    var body = add(box, 'div', 'position:absolute;inset:0;transform-origin:50% 92%');
+    // the story's own puppet, so the mouth and the eyes really move, with a flat soft tongue
+    body.innerHTML = '<svg viewBox="-5 -30 350 437" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">' + window.ChamySvg.defs() +
+      '<g class="op-green">' + window.ChamySvg.draw('green') + window.ChamyTongue.mouth('op') + '</g>' +
+      '<g class="op-tongue" style="display:none"></g></svg>';
+    function $(q) { return body.querySelector(q); }
+    var tongue = $('.op-tongue'), mouth = $('.op-mouth'), smile = $('.op-green .cs-mouth');
+    var pupils = body.querySelectorAll('.s1-pupil');
+    mouth.style.transition = 'none';
+    // short overlapping pieces, so the root can be thin and dark down in the throat and
+    // the tongue gets wider and pinker on its way out, with a soft round end
+    var PIECES = 30, edges = [], meats = [];
+    function piece(colour) {
+      var p = tongue.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', colour); p.setAttribute('stroke-linecap', 'round');
+      return p;
+    }
+    function shade(k) { // throat dark to tongue pink
+      return 'rgb(' + [[74, 242], [21, 125], [18, 147]].map(function (c) { return Math.round(c[0] + (c[1] - c[0]) * k); }).join(',') + ')';
+    }
+    for (var n = 0; n < PIECES; n++) edges.push(piece('#8c2f45'));
+    for (var m = 0; m < PIECES; m++) meats.push(piece(shade(Math.min(1, m / (PIECES * .32)))));
+    var shine = piece('#ffc2cd'); shine.setAttribute('stroke-width', 4);
+    function drawTongue(tip) {
+      // out of the throat: to the side or down it rolls over the lower lip, upwards it
+      // comes straight out, so the dark root stays in sight
+      var up = Math.max(0, Math.min(1, (212 - tip.y) / 90)), dip = Math.min(44, Math.hypot(tip.x - 170, tip.y - 212) * .7) * (1 - up);
+      var p = [[170, 212], [170 + (tip.x - 170) * .1, 212 + dip], [(170 + tip.x) / 2 + (tip.x - 170) * .55, (212 + tip.y) / 2 + 24 * (1 - up)], [tip.x, tip.y]];
+      function at(u) {
+        var v = 1 - u;
+        return [0, 1].map(function (k) { return v * v * v * p[0][k] + 3 * v * v * u * p[1][k] + 3 * v * u * u * p[2][k] + u * u * u * p[3][k]; }).join(' ');
+      }
+      var light = '';
+      for (var i = 0; i < PIECES; i++) {
+        var u = i / PIECES, d = 'M' + at(u) + 'L' + at((i + 1) / PIECES), wide = 11 + 15 * Math.min(1, u / .5);
+        edges[i].setAttribute('d', d); edges[i].setAttribute('stroke-width', wide + 6);
+        edges[i].setAttribute('stroke-opacity', Math.max(0, Math.min(1, (u - .1) * 5)));
+        meats[i].setAttribute('d', d); meats[i].setAttribute('stroke-width', wide);
+        if (i > PIECES * .4 && i < PIECES * .93) light += (light ? 'L' : 'M') + at(u);
+      }
+      shine.setAttribute('d', light);
+    }
+    function part(t, from, to) { var k = Math.max(0, Math.min(1, (t - from) / (to - from))); return k * k * (3 - 2 * k); }
+    // where the tip is, second by second: cheek, one eye, over the head, other eye, other cheek
+    var lick = [[1.05, 170, 212], [1.3, 262, 196], [1.55, 236, 128], [1.8, 182, 56], [2.05, 108, 128], [2.3, 78, 196], [2.5, 170, 250], [2.7, 170, 212]];
+    function tipAt(t) {
+      var i = 0;
+      while (i < lick.length - 2 && t > lick[i + 1][0]) i++;
+      var p = lick[Math.max(0, i - 1)], a = lick[i], b = lick[i + 1], n = lick[Math.min(lick.length - 1, i + 2)];
+      var u = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
+      function spline(k) { return .5 * (2 * a[k] + (b[k] - p[k]) * u + (2 * p[k] - 5 * a[k] + 4 * b[k] - n[k]) * u * u + (3 * a[k] - p[k] - 3 * b[k] + n[k]) * u * u * u); }
+      return { x: spline(1), y: spline(2) };
+    }
+    var begun = performance.now();
+    (function frame() {
+      if (!c.isConnected && curtain !== c) return;
+      var t = (performance.now() - begun) / 1000, out = t > 1.08 && t < 2.68;
+      tongue.style.display = out ? '' : 'none';
+      var tip = tipAt(t);
+      if (out) drawTongue(tip);
+      var open = part(t, .98, 1.1) - part(t, 2.66, 2.76);
+      mouth.style.display = open > .01 ? '' : 'none';
+      mouth.style.transform = 'scale(1,' + Math.max(.1, open) + ')';
+      smile.style.display = open > .01 ? 'none' : '';
+      // each eye goes cross as the tongue wipes over it: first the right one, then the left
+      Array.prototype.forEach.call(pupils, function (p, i) {
+        var cross = i % 2 ? part(t, 1.48, 1.68) : part(t, 1.98, 2.18);
+        p.style.transition = 'none';
+        p.style.transform = 'translate(' + (i % 2 ? -18 : 18) * cross + 'px,' + 6 * cross + 'px)';
+      });
+      if (t < LONG / 1000) requestAnimationFrame(frame);
+    })();
+    function pose(x, y, deg, sx, sy) { return { transform: 'translate(' + x + '%,' + (typeof y === 'string' ? y : y + '%') + ') rotate(' + deg + 'deg) scale(' + sx + ',' + sy + ')' }; }
+    play(body, [
+      [0, pose(0, '75vh', 0, 1, 1)], [0.3, pose(0, '49vh', -10, 1, 1)], [0.5, pose(0, '49vh', 10, 1, 1)], // only the eyes peek up
+      [0.72, pose(0, -16, 0, .92, 1.12)], [0.86, pose(0, 0, 0, 1.18, .82)], [1.02, pose(0, 0, 0, 1, 1)], // boing
+      [1.3, pose(0, 0, -6, 1, 1)], [1.8, pose(0, 2, 0, 1.04, .96)], [2.3, pose(0, 0, 6, 1, 1)], [2.66, pose(0, 0, 0, 1, 1)], // leans with the lick
+      [2.85, pose(0, 3, -7, 1.08, .92)], [3.05, pose(0, -2, 7, .97, 1.04)], [3.25, pose(0, 0, -4, 1, 1)], [3.9, pose(0, 0, 0, 1, 1)]]); // dizzy
+    // the tail wags with every movement: a flick on the boing, slow swings with the lick, fast when dizzy
+    play($('.b1-tail'), [[0, 0], [0.55, 0], [0.72, -34], [0.86, 22], [1.02, -10], [1.3, 20], [1.55, -24], [1.8, 20], [2.05, -24], [2.3, 20], [2.66, -14],
+      [2.78, 30], [2.9, -30], [3.02, 28], [3.14, -28], [3.26, 22], [3.4, -18], [3.6, 10], [3.9, 0]].map(function (k) { return [k[0], { transform: 'rotate(' + k[1] + 'deg)' }]; }));
+    // first Chamy fades away, then the background, and the story is there
+    box.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 3150 / LONG }, { opacity: 0, offset: 3600 / LONG }, { opacity: 0, offset: 1 }], { duration: LONG, fill: 'both' });
+    player.appendChild(c);
+    play(c, [[0, { opacity: 1 }], [3.4, { opacity: 1 }], [3.9, { opacity: 0 }]])
+      .onfinish = function () { c.remove(); if (curtain === c) curtain = null; };
+  }
   function start(at) {
     var id = ++run;
     waiting = speaking = false;
     hush(); actions.innerHTML = ''; caption.textContent = '';
-    if (!at) state = {};
-    story(id, at || first).catch(function (e) { if (e !== STOP) throw e; });
+    tuneEnds = 0;
+    drawCurtain();
+    function go() { story(id, at || first).catch(function (e) { if (e !== STOP) throw e; }); }
+    if (at) return go();
+    state = {}; SFX.intro(); tuneEnds = Date.now() + 3900;
+    if (stillness || !window.ChamySvg) return go(); // without the drawing, no opening
+    skipBtn.hidden = true;
+    opening();
+    // the scene starts just before the curtain opens
+    setTimeout(function () { if (id === run) go(); }, 3400);
   }
   function close() {
-    run++; hush(); quietNow(); player.hidden = true; document.body.classList.remove('st-lock');
+    run++; hush(); drawCurtain(); quietNow(); player.hidden = true; document.body.classList.remove('st-lock');
     if (opener) opener.focus();
   }
   skipBtn.addEventListener('click', function () {
@@ -1017,7 +1428,8 @@
   function openStory(e, scene) {
     opener = e.currentTarget;
     first = scene || 'door';
-    player.setAttribute('aria-label', first === 'bim1' ? L('Story: Chamy and the tram', 'Geschichte: Chamy und die Straßenbahn')
+    player.setAttribute('aria-label', first === 'swing1' ? L('Story: Chamy and the swing', 'Geschichte: Chamy und die Schaukel')
+      : first === 'bim1' ? L('Story: Chamy and the tram', 'Geschichte: Chamy und die Straßenbahn')
       : L('Story: Mila’s birthday', 'Geschichte: Milas Geburtstag'));
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC && !ac) ac = new AC();
@@ -1029,9 +1441,22 @@
   // the same from the button next to the headline
   var heroPlay = document.querySelector('.hero-play');
   if (heroPlay) heroPlay.addEventListener('click', function (e) { openStory(e); });
-  // the tram story has its own card further along
+  // the tram and the swing story have their own cards further along
   Array.prototype.forEach.call(grid.querySelectorAll('.story.placeholder'), function (c) {
     var title = c.querySelector('h3'), soon = c.querySelector('.soon');
+    if (soon && /^(Playground|Spielplatz)$/.test(title.textContent.trim())) {
+      var play = document.createElement('button');
+      play.type = 'button'; play.className = 'clay-btn primary st-open'; play.textContent = '▶ ' + L('Play', 'Spielen');
+      play.onclick = function (e) { openStory(e, 'swing1'); };
+      soon.replaceWith(play);
+      var picture = c.querySelector('.cover');
+      picture.textContent = ''; // a picture from the story replaces the carousel emoji
+      picture.classList.add('cover-img');
+      picture.setAttribute('aria-hidden', 'true');
+      picture.style.backgroundImage = 'url(' + BASE + 'assets/story/cover-swing.webp?v=3)';
+      picture.style.backgroundPosition = 'center';
+      return;
+    }
     if (!soon || !/^(The tram|Die Straßenbahn)$/.test(title.textContent.trim())) return;
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'clay-btn primary st-open'; b.textContent = '▶ ' + L('Play', 'Spielen');
