@@ -315,7 +315,16 @@
       return function () { clearTimeout(timer); hit.remove(); if (away) away(); };
     }
     if (!spot.at) return function () {};
-    var g = make('g', { transform: 'translate(' + spot.at[0] + ' ' + spot.at[1] + ')', style: 'cursor:pointer' }, svg);
+    var g = badge(spot, label);
+    g.style.cursor = 'pointer';
+    g.onclick = press;
+    // a single button gets the little hand; with two, no hand, so none is suggested
+    var away = spot.hand ? hint(spot.at[0] + 4, spot.at[1] + 30, 0, -10) : null;
+    return function () { g.remove(); if (away) away(); };
+  }
+  // the picture of one choice; it pops up once, then bobs
+  function badge(spot, label) {
+    var g = make('g', { transform: 'translate(' + spot.at[0] + ' ' + spot.at[1] + ')' }, svg);
     var inner = make('g', { class: 'st-guide' }, g);
     // pictures only: children this age cannot read. The voice says what each one means.
     var width = Array.from(spot.icon.replace(/\uFE0F/g, '')).length > 1 ? 100 : 58; // count pictures, not code units
@@ -324,13 +333,34 @@
     icon.textContent = spot.icon;
     make('title', {}, inner).textContent = label;
     if (inner.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      inner.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.1)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420 });
-      inner.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-4px)' }], { duration: 900, delay: 420, iterations: Infinity, direction: 'alternate' });
+      if (!spot.seen) inner.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.1)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420 });
+      inner.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-4px)' }], { duration: 900, delay: spot.seen ? 0 : 420, iterations: Infinity, direction: 'alternate' });
     }
-    g.onclick = press;
-    // a single button gets the little hand; with two, no hand, so none is suggested
-    var away = spot.hand ? hint(spot.at[0] + 4, spot.at[1] + 30, 0, -10) : null;
-    return function () { g.remove(); if (away) away(); };
+    return g;
+  }
+  // While the narrator names the choices, each picture appears at the second its words are
+  // heard. It cannot be touched yet; choose() then puts the real one in the same place.
+  // Returns a function that takes the pictures away again.
+  function preview(spots, seconds, id) {
+    var shown = [], on = true, playing = false;
+    function begin() { playing = true; }
+    mouthpiece.addEventListener('playing', begin);
+    (function watch() {
+      if (!on || id !== run) return;
+      spots.forEach(function (spot, i) {
+        if (!playing || shown[i] || mouthpiece.currentTime < seconds[i]) return;
+        shown[i] = badge(spot, '');
+        shown[i].style.pointerEvents = 'none';
+        spot.seen = true;
+        tone([i ? 988 : 784], 0.1);
+      });
+      requestAnimationFrame(watch);
+    })();
+    return function () {
+      on = false;
+      mouthpiece.removeEventListener('playing', begin);
+      shown.forEach(function (g) { g.remove(); });
+    };
   }
   function tap(label, id, spot) { return choose([label], id, spot ? [spot] : null); }
 
@@ -435,10 +465,13 @@
       await b1.openDoor(); alive(id);
       music(null); // a decision is coming
       b1.tempt();
-      await say(N, 'Someone wants to get off. Chamy wants the window seat. What should Chamy do? Jump in now, or wait at the side?',
-        'Jemand will aussteigen. Chamy will den Platz beim Fenster. Was soll Chamy tun? Gleich hineinhüpfen oder zur Seite gehen und warten?', id);
-      var way = await choose(['🤸 ' + L('Jump in now', 'Gleich hineinhüpfen'), '⏳ ' + L('Wait at the side', 'Zur Seite gehen und warten')], id,
-        [{ at: [101, 236], icon: '🤸💺' }, { at: [299, 236], icon: '✋⏳' }]);
+      var ways = [{ at: [101, 236], icon: '🤸💺' }, { at: [299, 236], icon: '✋⏳' }];
+      var named = preview(ways, L([6.36, 7.56], [6.0, 7.2]), id); // seconds in the recorded line
+      try {
+        await say(N, 'Someone wants to get off. Chamy wants the window seat. What should Chamy do? Jump in now, or wait at the side?',
+          'Jemand will aussteigen. Chamy will den Platz beim Fenster. Was soll Chamy tun? Gleich hineinhüpfen oder zur Seite gehen und warten?', id);
+      } finally { named(); }
+      var way = await choose(['🤸 ' + L('Jump in now', 'Gleich hineinhüpfen'), '⏳ ' + L('Wait at the side', 'Zur Seite gehen und warten')], id, ways);
       caption.textContent = '';
       if (way === 0) {
         await bimJump(b1, id);
