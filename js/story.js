@@ -486,7 +486,7 @@
       var w = window.ChamySwing1(svg, SFX);
       SFX.birds();
       await w.enter(); alive(id);
-      await say(N, 'Chamy is going to the playground in the Prater.', 'Chamy geht auf den Spielplatz im Prater.', id);
+      await say(N, 'Chamy is going to the playground in the Prater in Vienna.', 'Chamy geht in Wien auf den Spielplatz im Prater.', id);
       w.secret();
       await say('Chamy', 'I have something secret in my bag. I will show you later!', 'Ich habe etwas Geheimes in meiner Tasche. Ich zeige es dir später!', id);
       await w.fall(); alive(id);

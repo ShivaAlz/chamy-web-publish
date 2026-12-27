@@ -510,8 +510,17 @@
       give: async function () {
         spinning.cancel();
         pin.remove();
-        pin = pinwheel(266, 190, [252, 220]);
-        svg.appendChild(pin);
+        // the stick goes through his hand, and it sits on the arm so it moves with him
+        var arm = emil.querySelector('.k-armR'), tilt = /rotate\((-?[\d.]+)deg\)/.exec(arm.style.transform);
+        var upright = document.createElementNS('http://www.w3.org/2000/svg', 'g'), skin = arm.querySelector('circle');
+        upright.setAttribute('transform', 'rotate(' + (tilt ? -tilt[1] : 0) + ' 31.5 68)');
+        pin = pinwheel(45, 42, [27, 81]);
+        var fingers = skin.cloneNode();
+        fingers.setAttribute('cx', 32.4); fingers.setAttribute('r', 4.6);
+        pin.insertBefore(fingers, pin.lastChild);
+        upright.appendChild(pin);
+        arm.appendChild(upright);
+        svg.appendChild($('.sw-step')); // Emil steps in front, or the swing would hide it
         eyes(emil, 3, 1); face(emil, 'joy');
         sfx.pop();
         anim(pin, [{ transform: 'translate(96px,-44px)' }, { transform: 'translate(40px,-60px)', offset: .5 }, { transform: 'translate(0px,0px)' }], { duration: 800 });
@@ -525,14 +534,14 @@
         var NS = 'http://www.w3.org/2000/svg', toy = pin, rest = null, last = 0, count = 0;
         function circle(r, more) {
           var c = document.createElementNS(NS, 'circle');
-          c.setAttribute('cx', 266); c.setAttribute('cy', 190); c.setAttribute('r', r);
+          c.setAttribute('cx', 45); c.setAttribute('cy', 42); c.setAttribute('r', r);
           Object.keys(more).forEach(function (k) { c.setAttribute(k, more[k]); });
           toy.appendChild(c);
           return c;
         }
         // a ring that breathes around it shows where to touch
         var ring = circle(27, { fill: 'none', stroke: '#fff', 'stroke-width': 3, 'class': 'sw-ring' });
-        ring.style.transformOrigin = '266px 190px';
+        ring.style.transformOrigin = '45px 42px';
         anim(ring, [{ transform: 'scale(.85)', opacity: 1 }, { transform: 'scale(1.25)', opacity: 0 }], { duration: 1100, iterations: Infinity });
         circle(36, { fill: 'transparent', 'class': 'sw-touch' });
         toy.style.cursor = 'pointer';
