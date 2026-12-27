@@ -7,7 +7,9 @@
   var grid = document.querySelector('#stories .story-grid');
   if (!grid) return;
 
-  function L(en, de) { return DE ? de : en; }
+  // the Persian page (fa/) looks its words up by the English ones: see story-fa.js
+  var FA = document.documentElement.lang === 'fa' && window.CHAMY_FA;
+  function L(en, de) { return FA ? FA[en] || en : DE ? de : en; }
 
   /* ---------- card in the Stories section ---------- */
   var card = document.createElement('article');
@@ -174,7 +176,7 @@
   function sleep(ms, id) { return new Promise(function (r) { setTimeout(r, ms); }).then(function () { alive(id); }); }
   function voice() {
     var list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-    var p = DE ? 'de' : 'en';
+    var p = FA ? 'fa' : DE ? 'de' : 'en';
     // the browser's first voice is often the most robotic one: prefer natural voices
     function score(v) {
       return (/natural/i.test(v.name) ? 8 : 0) + (/google/i.test(v.name) ? 4 : 0) +
@@ -183,7 +185,7 @@
     return list.filter(function (v) { return v.lang.indexOf(p) === 0; }).sort(function (x, y) { return score(y) - score(x); })[0];
   }
   // Recorded lines (assets/story/audio) are used when they exist; otherwise the browser voice
-  var recorded = [], clip = null, VOICES = BASE + 'assets/story/audio/' + (DE ? 'de/' : '');
+  var recorded = [], clip = null, VOICES = BASE + 'assets/story/audio/' + (FA ? 'fa/' : DE ? 'de/' : '');
   fetch(VOICES + 'index.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { recorded = l; }).catch(function () {});
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
   // loudness of a clip in 40 ms steps (0..1), so the mouth follows the voice
@@ -291,11 +293,12 @@
     alive(id);
     var text = L(en, de);
     caption.innerHTML = '';
-    if (who) { var b = document.createElement('b'); b.textContent = who + ': '; caption.appendChild(b); }
+    if (who) { var b = document.createElement('b'); b.textContent = (FA && FA[who] || who) + ': '; caption.appendChild(b); }
     caption.appendChild(document.createTextNode(text));
     var min = 900 + text.length * 45;
     // the same words can have their own recording for one speaker, e.g. Chamy counting
-    var clip = who && recorded.indexOf(slug(who) + '--' + slug(text)) >= 0 ? slug(who) + '--' + slug(text) : slug(text);
+    var words = FA ? en : text; // Persian recordings are filed under the English words
+    var clip = who && recorded.indexOf(slug(who) + '--' + slug(words)) >= 0 ? slug(who) + '--' + slug(words) : slug(words);
     if (!muted && recorded.indexOf(clip) >= 0) return playClip(clip, who, id);
     if (muted || !window.speechSynthesis || !voice()) return sleep(min + 500, id);
     var spoken = new Promise(function (res) {
@@ -1438,6 +1441,7 @@
     start();
   }
   card.querySelector('.st-open').addEventListener('click', function (e) { openStory(e); });
+  if (FA) window.ChamyPlaySwing = function (e) { openStory(e, 'swing1'); };
   // the same from the button next to the headline
   var heroPlay = document.querySelector('.hero-play');
   if (heroPlay) heroPlay.addEventListener('click', function (e) { openStory(e); });
