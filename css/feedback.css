@@ -1,0 +1,24 @@
+/* Feedback form for parents (js/feedback.js) */
+.feedback{padding:40px clamp(16px,6vw,90px) 0}
+.fb-card{max-width:720px;margin:0 auto;padding:28px clamp(18px,4vw,36px);text-align:center}
+.fb-card h2{margin:0 0 6px}
+.fb-lead{margin:0 0 18px;color:var(--ink-soft);font-size:18px}
+.fb-card form{margin-top:22px;text-align:left}
+.fb-card form[hidden]{display:none}
+.fb-note{margin:0 0 18px;font-size:15px;color:var(--ink-soft)}
+.fb-card fieldset{border:0;margin:0 0 20px;padding:0;min-width:0}
+.fb-card legend{font-weight:700;margin-bottom:8px;padding:0}
+.fb-options{display:flex;flex-wrap:wrap;gap:8px}
+.fb-options label,.fb-consent{display:flex;gap:8px;align-items:center;cursor:pointer}
+.fb-options label{border:2px solid rgba(31,42,68,.14);border-radius:999px;padding:7px 14px;background:#fff;font-size:15px}
+.fb-options label:has(input:checked){border-color:var(--ink);background:#eef6e2}
+.fb-card input[type=radio],.fb-card input[type=checkbox]{accent-color:#4d7a1f;width:17px;height:17px;flex:none;margin:0}
+.fb-card input[type=text],.fb-card input[type=email],.fb-card textarea{width:100%;box-sizing:border-box;border:2px solid rgba(31,42,68,.14);border-radius:14px;padding:10px 14px;font:inherit;color:var(--ink);background:#fff}
+.fb-card textarea{resize:vertical}
+.fb-sub{margin:10px 0 6px;font-size:15px;color:var(--ink-soft)}
+.fb-consent{margin:4px 0 8px;font-size:15px;align-items:flex-start}
+.fb-card .fb-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fb-send{margin-top:18px}
+.fb-status{margin:12px 0 0;font-weight:700}
+.fb-privacy{margin:14px 0 0;font-size:14px}
+.fb-privacy a{color:var(--ink-soft)}
