@@ -1107,7 +1107,7 @@
   }
 
   // the tram: the two ways, see story-bim1.js
-  var BERGER = L('Mrs Berger', 'Frau Berger');
+  var BERGER = DE ? 'Frau Berger' : 'Mrs Berger'; // the caption translates the name for Persian
   async function bimJump(b1, id) {
     await b1.jumpIn(); alive(id);
     await b1.spill(); alive(id); // first the child sees why
@@ -1529,6 +1529,7 @@
   }
   card.querySelector('.st-open').addEventListener('click', function (e) { openStory(e); });
   if (FA) window.ChamyPlaySwing = function (e) { openStory(e, 'swing1'); };
+  if (FA) window.ChamyPlayTram = function (e) { openStory(e, 'bim1'); };
   // the same from the button next to the headline
   var heroPlay = document.querySelector('.hero-play');
   if (heroPlay) heroPlay.addEventListener('click', function (e) { openStory(e); });
