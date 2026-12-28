@@ -380,7 +380,22 @@
     return function () { g.remove(); if (away) away(); };
   }
   // the picture of one choice; it pops up once, then bobs
+  // "go on" as a card of the same size as the picture beside it: one big green arrow
+  function nextCard(x, y, pop) {
+    window.ChamyVeil(svg);
+    var g = make('g', { transform: 'translate(' + x + ' ' + y + ')' }, svg), inner = make('g', { class: 'st-guide' }, g);
+    make('rect', { x: -64, y: -46, width: 128, height: 92, rx: 22, fill: '#fff', stroke: '#1f2a44', 'stroke-width': 3 }, inner);
+    make('circle', { r: 30, fill: '#9CCB5B', stroke: '#1f2a44', 'stroke-width': 3 }, inner);
+    make('path', { d: 'M-10 -16L18 0L-10 16Z', fill: '#fff', stroke: '#1f2a44', 'stroke-width': 3, 'stroke-linejoin': 'round' }, inner);
+    if (pop && inner.animate) inner.animate([{ transform: 'scale(.3)' }, { transform: 'scale(1.12)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420 });
+    return g;
+  }
   function badge(spot, label) {
+    if (spot.next || spot.blow) {
+      var card = spot.next ? nextCard(spot.at[0], spot.at[1], true) : window.ChamyCandleCard(svg, 0, spot.at[0]);
+      make('title', {}, card).textContent = label;
+      return card;
+    }
     if (spot.card) { // a drawn card instead of emoji (the tram's two ways)
       var drawn = window.ChamyTramCard(svg, spot.card - 1, spot.at[0], spot.at[1], !spot.seen);
       make('title', {}, drawn).textContent = label;
@@ -745,7 +760,7 @@
         await bimWait(b1, id);
         await say(N, 'Would you like to see the other way?', 'Magst du auch den anderen Weg sehen?', id);
         var other = await choose(['🤸 ' + L('Show me', 'Zeig es mir'), '▶️ ' + L('Go on', 'Weiter')], id,
-          [{ at: [101, 236], icon: '🤸💺' }, { at: [299, 236], icon: '▶️' }]);
+          [{ at: [70, 44], card: 1 }, { at: [204, 44], next: true }]);
         if (other === 0) {
           b1 = again(); b1.tempt();
           await bimJump(b1, id);
@@ -927,9 +942,9 @@
       if (!st.sawBlow && !st.askedOther) {
         st.askedOther = true;
         await say(N, 'Would you like to see the other way?', 'Magst du auch den anderen Weg sehen?', id);
-        if (await choose(['🔁 ' + L('Yes, the other way', 'Ja, den anderen Weg'), L('Go on', 'Weiter') + ' ➜'], id, [{ at: [110, 230], icon: '🔁' }, { at: [320, 230], icon: '➡️' }]) === 0) return 'blow';
+        if (await choose(['🔁 ' + L('Yes, the other way', 'Ja, den anderen Weg'), L('Go on', 'Weiter') + ' ➜'], id, [{ at: [130, 56], blow: true }, { at: [270, 56], next: true }]) === 0) return 'blow';
       }
-      await tap(L('Go on', 'Weiter') + ' ➜', id, { at: [320, 228], icon: '➡️', hand: true });
+      await tap(L('Go on', 'Weiter') + ' ➜', id, { at: [270, 56], next: true, hand: true });
       return 'guess';
     },
     guess: async function (id) {
