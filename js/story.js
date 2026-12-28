@@ -1250,10 +1250,15 @@
     if (Date.now() - earAt < 1300) return;
     earAt = Date.now();
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var g = shapeIn(svg, 'g', { transform: 'translate(212 30) scale(.6)', 'pointer-events': 'none' });
+    // top left corner of the screen, beside the buttons, whatever the shape of the screen
+    var screen = svg.getScreenCTM().inverse(), box = player;
+    var corner = box.getBoundingClientRect(), dot = svg.createSVGPoint();
+    dot.x = Math.max(corner.left, 0) + 56; dot.y = Math.max(corner.top, 0) + 40;
+    var at = dot.matrixTransform(screen);
+    var g = shapeIn(svg, 'g', { class: 'st-ear', transform: 'translate(' + at.x + ' ' + at.y + ') scale(' + (.75 * screen.a) + ') translate(25 0)', opacity: .9, 'pointer-events': 'none' });
     var all = shapeIn(g, 'g', {}), line = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
     function path(d, attrs) { return shapeIn(all, 'path', Object.assign({ d: d }, line, attrs)); }
-    shapeIn(all, 'rect', { x: -86, y: -42, width: 122, height: 84, rx: 42, fill: '#fff', stroke: '#1f2a44', 'stroke-width': 3 });
+    shapeIn(all, 'rect', { x: -86, y: -42, width: 122, height: 84, rx: 42, fill: '#fff', 'fill-opacity': .75 });
     // drawn, so it looks the same and sharp on every device
     path('M-10 30C-19 31 -22 22 -17 15C-13 9 -21 4 -21 -8C-21 -24 -9 -33 4 -33C18 -33 26 -21 24 -8C22 5 11 9 9 17C7 27 1 30 -10 30Z', { fill: '#fbd2b0', stroke: '#5a3b22', 'stroke-width': 3.2 });
     path('M-11 -6C-12 -19 -2 -24 7 -22C16 -20 18 -11 15 -4C12 2 5 3 3 10C2 15 -3 18 -7 15', { stroke: '#c9805c', 'stroke-width': 3.2 });
@@ -1266,7 +1271,7 @@
       wave.animate([{ transform: at(-72, 1.3), opacity: 0 }, { transform: at(-56, 1.1), opacity: 1, offset: .25 }, { transform: at(-20, .45), opacity: 1, offset: .85 }, { transform: at(-10, .3), opacity: 0 }],
         { duration: 600, delay: i * 180, fill: 'both' });
     });
-    all.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .12 }, { transform: 'scale(1)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .88 }, { transform: 'scale(.9)', opacity: 0 }], { duration: 1300, fill: 'both' });
+    all.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 1300, fill: 'both' });
     setTimeout(function () { g.remove(); }, 1300);
   }
   // waiting for the child, and the touch went somewhere else: the guide jumps to show where
@@ -1289,7 +1294,8 @@
     mouth.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.05,.7)' }, { transform: 'scale(1,1)' }], { duration: 300, iterations: 4 });
   }
   svg.addEventListener('pointerdown', function (e) {
-    if (speaking) { listenEar(); return; }
+    // the ear only while there is nothing to touch yet; otherwise show where to touch
+    if (speaking && !waiting) { listenEar(); return; }
     if (waiting && !e.target.closest('[style*="cursor"]')) nudge();
     if (!playing || stillness || Date.now() - tickledAt < 1100) return;
     var mila = e.target.closest('.m-move'), chamy = !mila && e.target.closest('[class$="-react"]');
