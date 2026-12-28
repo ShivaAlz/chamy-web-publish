@@ -1530,6 +1530,7 @@
   card.querySelector('.st-open').addEventListener('click', function (e) { openStory(e); });
   if (FA) window.ChamyPlaySwing = function (e) { openStory(e, 'swing1'); };
   if (FA) window.ChamyPlayTram = function (e) { openStory(e, 'bim1'); };
+  if (FA) window.ChamyPlayBirthday = function (e) { openStory(e); };
   // the same from the button next to the headline
   var heroPlay = document.querySelector('.hero-play');
   if (heroPlay) heroPlay.addEventListener('click', function (e) { openStory(e); });
