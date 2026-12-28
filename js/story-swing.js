@@ -209,6 +209,10 @@
       // the tongue is faster than the finger: a breath, the mouth opens wide, and it
       // shoots out of the throat in a high arc and pulls the leaf in
       snatch: async function () {
+        // caught on the way down: it glides the rest of the way first
+        var falling = getComputedStyle(leafEl).transform;
+        leafEl.getAnimations().forEach(function (a) { a.cancel(); });
+        anim(leafEl, [{ transform: falling }, { transform: 'translate(' + hover.x + 'px,' + hover.y + 'px)' }], { duration: 300, easing: 'ease-out' });
         look(12, -6);
         var back = anim(react, [{ transform: 'rotate(0deg) scale(1,1)' }, { transform: 'rotate(-7deg) scale(.96,1.05)' }], { duration: 380, fill: 'forwards' });
         openMouth(true);
@@ -266,11 +270,13 @@
   window.ChamySwingParts = { anim: anim, wait: wait, tween: tween, ease: ease, far: far, fence: fence, chamy: chamy, tongueAndLeaf: tongueAndLeaf, rig: rig };
 
   window.ChamySwing1 = function (svg, sfx) {
-    svg.innerHTML = background() + chamy(AT) + tongueAndLeaf();
+    // the gate can be touched: a see-through field over the whole arch
+    svg.innerHTML = background() + '<rect class="sw-gate" x="234" y="82" width="112" height="142" fill="transparent"/>' + chamy(AT) + tongueAndLeaf();
     var me = rig(svg, sfx, LEAF), sack = svg.querySelector('.sw-bag'), move = me.move;
     anim(svg.querySelector('.sw-swing'), [{ transform: 'rotate(16deg)' }, { transform: 'rotate(-16deg)' }], { duration: 1100, iterations: Infinity, direction: 'alternate' });
     return {
       leaf: me.leaf,
+      gate: svg.querySelector('.sw-gate'),
       enter: me.walkIn,
       fall: me.fall,
       snatch: me.snatch,

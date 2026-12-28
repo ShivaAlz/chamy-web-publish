@@ -45,9 +45,8 @@
       '<g class="k-o" style="display:none"><ellipse cy="23" rx="5.5" ry="7" fill="#a6402f" stroke="#5a3b22" stroke-width="1.4"/></g>' +
       // waiting and hoping: a small round mouth, a little open
       '<ellipse class="m-hope" style="display:none" cy="22.5" rx="4.2" ry="3.4" fill="#a6402f" stroke="#5a3b22" stroke-width="1.3"/>' +
-      // sad: mouth turned down with the lower lip forward
-      '<g class="k-frown" style="display:none;transform-origin:0px 23px"><path d="M-10 27Q0 15 10 27" stroke="#8a2f22" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
-      '<path d="M-5 27Q0 31 5 27" stroke="#d9707a" stroke-width="3" fill="none" stroke-linecap="round"/></g>' +
+      // sad: mouth turned down, nothing under it that could read as a smile
+      '<g class="k-frown" style="display:none;transform-origin:0px 23px"><path d="M-10 27Q0 15 10 27" stroke="#8a2f22" stroke-width="2.8" fill="none" stroke-linecap="round"/></g>' +
       // very happy: a huge open smile
       '<g class="k-big" style="display:none;transform-origin:0px 17px"><path d="M-15 17Q0 20 15 17Q12 34 0 34Q-12 34 -15 17Z" fill="#a6402f" stroke="#5a3b22" stroke-width="1.6" stroke-linejoin="round"/><ellipse cy="29.5" rx="7" ry="3.4" fill="#f27d93"/></g>';
     var feelings = '<g class="k-wet" style="display:none" fill="#fff"><circle cx="-16.5" cy="7" r="2.6"/><circle cx="9.5" cy="7" r="2.6"/><circle cx="-9" cy="8.5" r="1.6"/><circle cx="17" cy="8.5" r="1.6"/></g>' +

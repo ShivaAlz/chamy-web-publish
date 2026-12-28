@@ -467,7 +467,8 @@
       // one apple goes back into the bag; answers a promise for the last one
       pick: function (el) {
         var i = apples.indexOf(el), dx = 337 - APPLES[i][0], dy = 134 - APPLES[i][1];
-        if (apples.every(function (a) { return a === el || a.style.display === 'none'; })) return tailPick(el, i);
+        el.setAttribute('data-picked', ''); // it is still flying into the bag when the next one is tapped
+        if (apples.every(function (a) { return a.hasAttribute('data-picked'); })) return tailPick(el, i);
         sfx.pop();
         anim(el, [{ transform: 'translate(0px,0px) scale(1)' }, { transform: 'translate(' + dx * .5 + 'px,' + (dy - 30) + 'px) scale(1.4)', offset: .5 },
           { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.5)' }], { duration: 600 });

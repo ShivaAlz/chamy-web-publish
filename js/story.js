@@ -259,9 +259,10 @@
   // may play again later, so every line goes through this one element.
   var mouthpiece = new Audio(), finishLine = null;
   function playClip(name, who, id) {
-    var url = VOICES + name + '.mp3';
+    var url = VOICES + name + '.mp3', asked = line;
     return envelope(url).then(function (env) {
       alive(id);
+      if (asked !== line) return; // a newer line was asked for in the meantime
       return new Promise(function (res) {
         if (finishLine) finishLine();
         var a = clip = mouthpiece;
@@ -437,6 +438,25 @@
   function pressButton() { var b = actions.querySelector('button'); if (b) b.click(); }
 
   // knocking: the child taps the present itself (the button still works too)
+  // a falling leaf is caught by touching it, on its way down or after it has arrived
+  function catchLeaf(w, id, tell) {
+    var fell = w.fall(), leaf = w.leaf, away = null, caught = false;
+    if (tell) tell().catch(function () {});
+    var done = tap('🍃 ' + L('Tap the leaf', 'Blatt antippen'), id, {});
+    var touch = make('circle', { r: 30, fill: 'transparent' }, leaf); // easier to hit than the leaf alone
+    leaf.style.cursor = 'pointer';
+    leaf.onclick = pressButton;
+    fell.then(function () {
+      if (caught || id !== run) return;
+      var r = areaOf(touch);
+      away = hint(r.x + r.w / 2 - 14, r.y + r.h / 2 + 30, 0, -12);
+    });
+    return done.then(function () {
+      caught = true; leaf.onclick = null; leaf.style.cursor = 'default'; touch.remove();
+      if (away) away();
+    });
+  }
+
   function knockOn(box, label, id) {
     var done = tap(label, id, {}), away = hint(196, 196, 0, -12);
     box.style.cursor = 'pointer';
@@ -492,9 +512,8 @@
       await say(N, 'Chamy is going to the playground in the Prater in Vienna.', 'Chamy geht in Wien auf den Spielplatz im Prater.', id);
       w.secret();
       await say('Chamy', 'I have something secret in my bag. I will show you later!', 'Ich habe etwas Geheimes in meiner Tasche. Ich zeige es dir später!', id);
-      await w.fall(); alive(id);
-      await say(N, 'A leaf is falling. Tap it!', 'Da fällt ein Blatt. Tipp es an!', id);
-      await tap('🍃 ' + L('Tap the leaf', 'Blatt antippen'), id, { el: w.leaf });
+      // the narrator speaks while it falls, and it can be caught at once
+      await catchLeaf(w, id, function () { return say(N, 'A leaf is falling. Tap it!', 'Da fällt ein Blatt. Tipp es an!', id); });
       await w.snatch(); alive(id);
       var spat = w.spit();
       await say('Chamy', 'Pfff! Leaf!', 'Pfff! Ein Blatt!', id);
@@ -502,6 +521,10 @@
       SFX.chamyLaugh();
       w.laugh();
       await sleep(1300, id);
+      // the child opens the way into the park
+      var told = say(N, 'Tap the gate. Let’s go to the park!', 'Tipp auf das Tor. Gehen wir in den Park!', id);
+      told.catch(function () {});
+      await tap('🌳 ' + L('To the park', 'In den Park'), id, { el: w.gate });
       await w.toGate(); alive(id);
       await sleep(500, id); caption.textContent = '';
       return 'swing2';
@@ -515,8 +538,7 @@
       await say('Emil', 'I counted so many leaves. Soon it’s my turn!', 'Ich habe schon so viele Blätter gezählt. Gleich bin ich dran!', id);
       w.love();
       await say('Chamy', 'The swing! I love the swing!', 'Die Schaukel! Ich liebe Schaukeln!', id);
-      await w.fall(); alive(id);
-      await tap('🍃 ' + L('Tap the leaf', 'Blatt antippen'), id, { el: w.leaf });
+      await catchLeaf(w, id);
       await w.snatch(); alive(id);
       var spat = w.spit();
       await say('Chamy', 'Pfff! Again!', 'Pfff! Schon wieder!', id);
@@ -595,8 +617,10 @@
       for (var n = 0; n < 3; n++) {
         await tap('👐 ' + L('Push', 'Anschubsen'), id, { el: w.target, wait: n ? 3000 : 0 });
         w.push(n + 1);
-        await say(ALL, counts[n][0], counts[n][1], id);
+        var told = say(ALL, counts[n][0], counts[n][1], id);
+        told.catch(function () {});
       }
+      await told;
       SFX.emilLaugh();
       w.laugh('emil');
       await sleep(2000, id);
@@ -606,10 +630,9 @@
       if (colour !== 'happy') { // after the other way Chamy is still yellow: nothing to say
         w.colour('happy');
         await sleep(1400, id);
-        if (seen) await say(N, 'Chamy turns yellow again.', 'Chamy wird wieder gelb.', id);
-        else await say(N, 'Chamy turns yellow.', 'Chamy wird gelb.', id);
-        await sleep(900, id);
-        await say(N, 'Chamy is happy.', 'Chamy ist fröhlich.', id);
+        // the feeling and its colour in one breath
+        if (seen) await say(N, 'Chamy is happy and turns yellow again.', 'Chamy ist fröhlich und wird wieder gelb.', id);
+        else await say(N, 'Chamy is happy and turns yellow.', 'Chamy ist fröhlich und wird gelb.', id);
       }
       await sleep(1400, id);
       await w.camera('wide'); alive(id);
@@ -835,8 +858,10 @@
       for (var c = 0; c < 5; c++) {
         await tap('🕯️ ' + (c + 1), id, { el: svg.querySelectorAll('.s3-candle')[c] });
         s3.count(c + 1); SFX.light();
-        await say(ALL, count[c] + '!', count[c] + '!', id);
+        var told = say(ALL, count[c] + '!', count[c] + '!', id);
+        told.catch(function () {});
       }
+      await told;
       music(null); // Chamy is tempted: quiet, a decision is coming
       s3.tempt();
       await say('Chamy', 'Ooh, I really want to blow!', 'Oh, ich möchte so gern pusten!', id);
@@ -1036,9 +1061,7 @@
     await w.camera('chamy'); alive(id);
     w.colour('happy'); music('calm');
     await sleep(1400, id);
-    await say(N, 'Chamy turns yellow.', 'Chamy wird gelb.', id);
-    await sleep(900, id);
-    await say(N, 'Chamy is happy because Emil is so happy.', 'Chamy ist fröhlich, weil Emil sich so freut.', id);
+    await say(N, 'Emil is so happy. So Chamy turns happy and yellow too.', 'Emil freut sich so. Da wird auch Chamy fröhlich und gelb.', id);
     await w.camera('wide'); alive(id);
   }
 
@@ -1065,12 +1088,16 @@
     b1.closeUp(false); await sleep(900, id);
     await say(N, 'Let’s help. Can you find the three apples?', 'Helfen wir! Findest du die drei Äpfel?', id);
     var left = b1.apples.slice(), counts = [['One!', 'Eins!'], ['Two!', 'Zwei!'], ['Three!', 'Drei!']];
+    var told;
     for (var n = 0; n < 3; n++) {
       var i = await choose(left.map(function () { return '🍎 ' + L('Pick up the apple', 'Apfel aufheben'); }), id,
         left.map(function (el, k) { return { el: el, wait: k ? 6000 : 0 }; }));
       await b1.pick(left.splice(i, 1)[0]); alive(id);
-      await say(ALL, counts[n][0], counts[n][1], id);
+      // the counting does not hold the child up: the next number simply takes over
+      told = say(ALL, counts[n][0], counts[n][1], id);
+      told.catch(function () {});
     }
+    await told;
     b1.lady('smile');
     b1.closeUp(true);
     await sleep(900, id);
