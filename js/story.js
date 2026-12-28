@@ -646,6 +646,8 @@
       st.shown = null;
       if (!w) { w = window.ChamySwing2(svg, SFX); w.ready(); }
       await w.chamyOn('happy'); alive(id);
+      // the waiting has paid off
+      await say('Chamy', 'Yay, it’s finally my turn!', 'Juhu, endlich bin ich dran!', id);
       w.reveal();
       await w.camera('seat'); alive(id);
       await say('Chamy', 'My secret!', 'Mein Geheimnis!', id);
@@ -883,13 +885,22 @@
           await sleep(2800, id);
         }
         st.s3.ask();
+        // the two pictures are there while the question is asked
+        var cards = [0, 1].map(function (i) { return window.ChamyCandleCard(svg, i, 130 + i * 140); });
         await say(N, 'What should Chamy do? Blow out the candles, or sing and wait?', 'Was soll Chamy tun? Die Kerzen ausblasen oder mitsingen und warten?', id);
       } else {
         await say(N, 'The candles are burning again. What can Chamy do now?', 'Die Kerzen brennen wieder. Was kann Chamy jetzt tun?', id);
-        await choose([labels[1]], id, [{ at: [200, 230], icon: '🎵⏳', hand: true }]);
+        var only = window.ChamyCandleCard(svg, 1, 200), away = hint(228, 108, 0, -10);
+        var sung = choose([labels[1]], id, [{}]);
+        only.onclick = pressButton;
+        await sung; only.remove(); away();
         return 'wait';
       }
-      return await choose(labels, id, [{ at: [101, 230], icon: '🌬️🎂' }, { at: [299, 230], icon: '🎵⏳' }]) === 0 ? 'blow' : 'wait';
+      var chosen = choose(labels, id, [{}, {}]);
+      cards.forEach(function (c, i) { c.onclick = function () { var b = actions.querySelectorAll('button')[i]; if (b) b.click(); }; });
+      var way = await chosen;
+      cards.forEach(function (c) { c.remove(); });
+      return way === 0 ? 'blow' : 'wait';
     },
     blow: async function (id, st) {
       st.sawBlow = true;

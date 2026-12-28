@@ -45,6 +45,7 @@ window.CHAMY_FA = {
  "And you? How do you feel when you have to wait?": "تو چی؟ وقتی باید صبر کنی، چه حسی داری؟",
  "Tap the gate. Let’s go to the park!": "بزن روی دروازه. بریم تو پارک!",
  "To the park": "بریم پارک",
+ "Yay, it’s finally my turn!": "آخ‌جون، بالاخره نوبتِ من شد!",
  "Chamy": "چَمی",
  "Emil": "امیل",
  "All": "همه",

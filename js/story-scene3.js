@@ -64,6 +64,52 @@
       '<g class="s3-fx"></g>';
   }
 
+  // The two choices as pictures, like in the swing story: Chamy blowing the candles out, or
+  // singing while Mila stands behind the cake. They are laid over whatever is drawn.
+  function littleChamy(x, y) { return '<g transform="translate(' + x + ' ' + y + ') scale(.18)">' + window.ChamySvg.draw('green') + '</g>'; }
+  function littleCake(x, blown) {
+    var candles = [-10, 0, 10].map(function (d) {
+      var c = x + d;
+      return '<rect x="' + (c - 1.6) + '" y="-2" width="3.2" height="11" rx="1" fill="#6DC3E3"/>' +
+        // blown at: the flames lie flat, away from Chamy
+        '<path d="M' + c + ' -13q4.5 6 0 10q-4.5 -3 0 -10" fill="#FFC928" stroke="#F2793F" stroke-width="1"' + (blown ? ' transform="rotate(78 ' + c + ' -4)"' : '') + '/>';
+    }).join('');
+    return candles + '<rect x="' + (x - 20) + '" y="9" width="40" height="23" rx="6" fill="#F5998C" stroke="#5a3b22" stroke-width="1.6"/>' +
+      '<path d="M' + (x - 20) + ' 15q0 -6 6 -6h28q6 0 6 6q-5 8 -10 0q-5 8 -10 0q-5 8 -10 0q-5 8 -10 0Z" fill="#fff5e6"/>';
+  }
+  function note(x, y) {
+    return '<g fill="#8a5bb5" stroke="#8a5bb5" stroke-width="2.2" stroke-linecap="round"><ellipse cx="' + x + '" cy="' + y + '" rx="4" ry="3"/><path d="M' + (x + 3.6) + ' ' + y + 'v-13l6 4" fill="none"/></g>';
+  }
+  function choicePicture(i) {
+    if (i === 0) {
+      return littleChamy(-59, -27) + littleCake(34, true) +
+        '<path d="M-6 -2q9 -5 17 -2M-5 6q9 -1 16 1M-7 -10q9 -8 18 -5" fill="none" stroke="#6DA9C9" stroke-width="2.6" stroke-linecap="round"/>';
+    }
+    return littleChamy(-59, -22) + '<g transform="translate(34 -21) scale(.34)">' + window.MilaPuppet.markup() + '</g><g transform="translate(0 8)">' +
+      littleCake(34, false) + '</g>' + note(-12, -14) + note(2, -24);
+  }
+  // a blowing face for the little Chamy: eyes squeezed shut, cheeks puffed, mouth round
+  function blowingFace(g) {
+    // the lids leave the scene's blinking alone, or it would open these eyes again
+    g.querySelectorAll('.s1-lid').forEach(function (l) { l.classList.remove('s1-lid'); l.style.transform = 'scaleY(1)'; });
+    function puff(x) {
+      return '<ellipse cx="' + x + '" cy="525" rx="92" ry="78" fill="#b6d967" stroke="#46701a" stroke-width="15"/>' +
+        '<ellipse cx="' + x + '" cy="522" rx="50" ry="36" fill="#ff9d92"/>';
+    }
+    g.querySelector('.cs-mouth').innerHTML = puff(300) + puff(735) +
+      '<ellipse cx="535" cy="568" rx="42" ry="48" fill="#8c2f2a" stroke="#3f6414" stroke-width="18"/>';
+  }
+  window.ChamyCandleCard = function (svg, i, x) {
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', 'translate(' + x + ' 56)');
+    g.innerHTML = '<g class="st-guide" style="cursor:pointer;transform-origin:0px 0px">' +
+      window.ChamySvg.defs() + '<rect x="-64" y="-46" width="128" height="92" rx="22" fill="#fff" stroke="#1f2a44" stroke-width="3"/>' + choicePicture(i) + '</g>';
+    svg.appendChild(g);
+    if (i === 0) blowingFace(g);
+    anim(g.firstChild, [{ transform: 'scale(.3)' }, { transform: 'scale(1.12)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420 });
+    return g;
+  };
+
   window.ChamyScene3 = function (svg, sfx) {
     svg.innerHTML = markup();
     function $(s) { return svg.querySelector(s); }
