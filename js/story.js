@@ -333,13 +333,21 @@
       labels.forEach(function (label, i) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'clay-btn st-choice' + (spots ? ' st-sr' : ''); b.textContent = label;
-        b.onclick = function () { waiting = false; svg.classList.remove('st-still'); gone.forEach(function (f) { f(); }); actions.innerHTML = ''; res(i); };
+        b.onclick = function () { waiting = false; svg.classList.remove('st-still'); unveil(); gone.forEach(function (f) { f(); }); actions.innerHTML = ''; res(i); };
         actions.appendChild(b);
         if (spots && spots[i]) gone.push(place(spots[i], b, label));
       });
       if (!spots) actions.firstChild.focus({ preventScroll: true });
     }).then(function (i) { alive(id); return i; });
   }
+  // while picture cards are up, the scene behind them pales, so the cards stand out
+  window.ChamyVeil = function (stage, before) {
+    if (stage.querySelector('.st-veil')) return;
+    var veil = make('rect', { class: 'st-veil', x: -800, y: -900, width: 2000, height: 2100, fill: '#fff', opacity: .45, 'pointer-events': 'none' }, stage);
+    if (before) before.parentNode.insertBefore(veil, before);
+    if (veil.animate) veil.animate([{ opacity: 0 }, { opacity: .45 }], { duration: 350 });
+  };
+  function unveil() { svg.querySelectorAll('.st-veil').forEach(function (v) { v.remove(); }); }
   function make(tag, attrs, parent) {
     var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
     Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
@@ -372,6 +380,11 @@
   }
   // the picture of one choice; it pops up once, then bobs
   function badge(spot, label) {
+    if (spot.card) { // a drawn card instead of emoji (the tram's two ways)
+      var drawn = window.ChamyTramCard(svg, spot.card - 1, spot.at[0], spot.at[1], !spot.seen);
+      make('title', {}, drawn).textContent = label;
+      return drawn;
+    }
     var g = make('g', { transform: 'translate(' + spot.at[0] + ' ' + spot.at[1] + ')' }, svg);
     var inner = make('g', { class: 'st-guide' }, g);
     // pictures only: children this age cannot read. The voice says what each one means.
@@ -521,10 +534,6 @@
       SFX.chamyLaugh();
       w.laugh();
       await sleep(1300, id);
-      // the child opens the way into the park
-      var told = say(N, 'Tap the gate. Let’s go to the park!', 'Tipp auf das Tor. Gehen wir in den Park!', id);
-      told.catch(function () {});
-      await tap('🌳 ' + L('To the park', 'In den Park'), id, { el: w.gate });
       await w.toGate(); alive(id);
       await sleep(500, id); caption.textContent = '';
       return 'swing2';
@@ -717,7 +726,7 @@
       await b1.openDoor(); alive(id);
       music(null); // a decision is coming
       b1.tempt();
-      var ways = [{ at: [101, 236], icon: '🤸💺' }, { at: [299, 236], icon: '✋⏳' }];
+      var ways = [{ at: [70, 44], card: 1 }, { at: [204, 44], card: 2 }];
       var named = preview(ways, L([6.36, 7.56], [6.0, 7.2]), id); // seconds in the recorded line
       try {
         await say(N, 'Someone wants to get off. Chamy wants the window seat. What should Chamy do? Jump in now, or wait at the side?',
@@ -1120,7 +1129,7 @@
     await sleep(1400, id);
     await say(N, 'Let’s try once more. What can Chamy do now?', 'Versuchen wir es noch einmal. Was kann Chamy jetzt tun?', id);
     // after the apology only the other way is offered
-    await tap('⏳ ' + L('Wait at the side', 'Zur Seite gehen und warten'), id, { at: [299, 236], icon: '✋⏳', hand: true });
+    await tap('⏳ ' + L('Wait at the side', 'Zur Seite gehen und warten'), id, { at: [137, 44], card: 2, hand: true });
     caption.textContent = '';
   }
   // the child has already waited once: only what changes, without saying it all again

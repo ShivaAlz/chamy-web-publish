@@ -303,6 +303,31 @@
       '<g class="b1-fx"></g></g>';
   }
 
+  // The two ways as pictures: Chamy leaping in although Mrs Berger is in the door, or waiting at
+  // the side while she steps out. Without classes, so the scene's own moves leave them alone.
+  function tramCardPicture(i) {
+    var out = i === 1;
+    var door = '<rect x="10" y="-42" width="48" height="84" rx="9" fill="#E8604C" stroke="#5a3b22" stroke-width="2"/><rect x="17" y="-33" width="34" height="75" rx="4" fill="#fbe7bd" stroke="#5a3b22" stroke-width="1.6"/>';
+    var lady = '<g transform="translate(' + (out ? 12 : 34) + ' 42) scale(.68) translate(-290 -186)">' + berger().replace(/ class="[^"]*"/g, '') + '</g>';
+    var chamy = '<g transform="translate(' + (out ? '-64 -22' : '-44 -40') + ') ' + (out ? '' : 'rotate(14 27 31) ') + 'scale(.18)">' +
+      window.ChamySvg.draw('green').replace(/ class="(s1-lid|s1-pupil|b1-tail)"/g, '') + '</g>';
+    var arrow = 'fill="none" stroke="#1f2a44" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
+    return window.ChamySvg.defs() + door + lady + chamy + (out
+      // her way out, and Chamy's time to wait
+      ? '<path d="M24 -37H-6M2 -43L-7 -37L2 -31" ' + arrow + '/><text x="-42" y="-31" font-size="17" text-anchor="middle" dominant-baseline="central">⏳</text>'
+      // one big hop straight at the door
+      : '<path d="M-52 34Q-20 40 8 14" ' + arrow + ' stroke-dasharray="1 8"/><path d="M-2 12L10 12L7 23" ' + arrow + '/>');
+  }
+  window.ChamyTramCard = function (svg, i, x, y, pop) {
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+    g.innerHTML = '<g class="st-guide" style="transform-origin:0px 0px"><rect x="-64" y="-46" width="128" height="92" rx="22" fill="#fff" stroke="#1f2a44" stroke-width="3"/>' + tramCardPicture(i) + '</g>';
+    window.ChamyVeil(svg);
+    svg.appendChild(g);
+    if (pop) anim(g.firstChild, [{ transform: 'scale(.3)' }, { transform: 'scale(1.12)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420 });
+    return g;
+  };
+
   window.ChamyBim1 = function (svg, sfx, indoors) {
     svg.innerHTML = markup(indoors);
     function $(s) { return svg.querySelector(s); }

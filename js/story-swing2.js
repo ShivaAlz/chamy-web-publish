@@ -310,11 +310,12 @@
       offer: function (i) {
         var c = [cardA, cardB, cardNext][i];
         calmDown(true);
+        window.ChamyVeil(svg, cardA.parentNode);
         show(c, true);
         sfx.pop();
         anim(c, [{ transform: 'scale(.3)' }, { transform: 'scale(1.12)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420 });
       },
-      hideCards: function () { [cardA, cardB, cardNext].forEach(function (c) { show(c, false); }); },
+      hideCards: function () { svg.querySelectorAll('.st-veil').forEach(function (v) { v.remove(); }); [cardA, cardB, cardNext].forEach(function (c) { show(c, false); }); },
       // the end of the question, set up at once (after a skip, or to try the other way)
       ready: function () {
         going.cancel();

@@ -270,13 +270,11 @@
   window.ChamySwingParts = { anim: anim, wait: wait, tween: tween, ease: ease, far: far, fence: fence, chamy: chamy, tongueAndLeaf: tongueAndLeaf, rig: rig };
 
   window.ChamySwing1 = function (svg, sfx) {
-    // the gate can be touched: a see-through field over the whole arch
-    svg.innerHTML = background() + '<rect class="sw-gate" x="234" y="82" width="112" height="142" fill="transparent"/>' + chamy(AT) + tongueAndLeaf();
+    svg.innerHTML = background() + chamy(AT) + tongueAndLeaf();
     var me = rig(svg, sfx, LEAF), sack = svg.querySelector('.sw-bag'), move = me.move;
     anim(svg.querySelector('.sw-swing'), [{ transform: 'rotate(16deg)' }, { transform: 'rotate(-16deg)' }], { duration: 1100, iterations: Infinity, direction: 'alternate' });
     return {
       leaf: me.leaf,
-      gate: svg.querySelector('.sw-gate'),
       enter: me.walkIn,
       fall: me.fall,
       snatch: me.snatch,

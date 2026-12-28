@@ -104,6 +104,7 @@
     g.setAttribute('transform', 'translate(' + x + ' 56)');
     g.innerHTML = '<g class="st-guide" style="cursor:pointer;transform-origin:0px 0px">' +
       window.ChamySvg.defs() + '<rect x="-64" y="-46" width="128" height="92" rx="22" fill="#fff" stroke="#1f2a44" stroke-width="3"/>' + choicePicture(i) + '</g>';
+    window.ChamyVeil(svg);
     svg.appendChild(g);
     if (i === 0) blowingFace(g);
     anim(g.firstChild, [{ transform: 'scale(.3)' }, { transform: 'scale(1.12)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420 });
