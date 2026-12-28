@@ -815,7 +815,8 @@
       s1.box.onclick = null;
       await s1.stick(); alive(id);
       await say('Chamy', 'Oops! My tongue!', 'Ups! Meine Zunge!', id);
-      await say(N, 'Pull, pull, pull!', 'Zieh, zieh, zieh!', id);
+      // the child can pull while the narrator is still calling
+      say(N, 'Pull, pull, pull!', 'Zieh, zieh, zieh!', id).catch(function () {});
       var dragged = await pullOn(s1, 224, '✋ ' + L('Pull!', 'Ziehen!'), id);
       await s1.pull(dragged); alive(id);
       s1.wink();
@@ -831,8 +832,9 @@
       await s2.enter(); alive(id);
       setTimeout(function () { if (id === run) s2.hide(); }, 2200);
       await say(N, 'So many balloons! Chamy is a chameleon. Chamy can hide!', 'So viele Ballons! Chamy ist ein Chamäleon. Chamy kann sich verstecken!', id);
-      await say(N, 'Where is Chamy? Can you find the party hat?', 'Wo ist Chamy? Findest du den Partyhut?', id);
-      var found = tap('🎉 ' + L('There is Chamy!', 'Da ist Chamy!'), id, { el: svg.querySelector('.s2-move'), wait: 5000 });
+      // the hat can be found while the question is still being asked
+      say(N, 'Where is Chamy? Can you find the party hat?', 'Wo ist Chamy? Findest du den Partyhut?', id).catch(function () {});
+      var found = tap('🎉 ' + L('There is Chamy!', 'Da ist Chamy!'), id, { el: svg.querySelector('.s2-move'), wait: 8000 });
       s2.target.onclick = function () { var b = actions.querySelector('button'); if (b) b.click(); };
       await found;
       s2.target.onclick = null;
@@ -1145,7 +1147,7 @@
     var s4 = window.ChamyScene4(svg, SFX);
     await s4.blow(); alive(id);
     s4.milaSad();
-    await say('Mila', 'Oh! My candles.', 'Oh! Meine Kerzen.', id);
+    await say('Mila', 'Ohhh! My candles!', 'Ohhh! Meine Kerzen!', id);
     s4.closeUp();
     await say(N, 'How does Mila feel?', 'Wie fühlt sich Mila?', id);
     await sleep(1200, id);
