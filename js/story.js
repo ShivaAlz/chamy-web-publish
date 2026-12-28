@@ -80,6 +80,7 @@
     // the playground: silent if the recording is missing
     birds: function () {},
     jingle: function () {},
+    bell: function () { SFX.bim(); }, // the tram's bell
     creak: function () {},
     pebbles: function () {},
     sniff: function () {},
@@ -470,6 +471,9 @@
     });
   }
 
+  // the narrator says what to touch; the child need not wait for the end of the sentence
+  function tell(en, de, id) { say(N, en, de, id).catch(function () {}); }
+
   function knockOn(box, label, id) {
     var done = tap(label, id, {}), away = hint(196, 196, 0, -12);
     box.style.cursor = 'pointer';
@@ -621,7 +625,7 @@
       st.shown = null;
       if (!w) { w = window.ChamySwing2(svg, SFX); w.ready(); colour = 'green'; seen = false; }
       await w.takeSeats(); alive(id);
-      await say(N, 'Let’s push Emil. Tap the swing three times.', 'Schubsen wir Emil an. Tipp dreimal auf die Schaukel.', id);
+      tell('Let’s push Emil. Tap the swing three times.', 'Schubsen wir Emil an. Tipp dreimal auf die Schaukel.', id);
       var counts = [['One!', 'Eins!'], ['Two!', 'Zwei!'], ['Three!', 'Drei!']];
       for (var n = 0; n < 3; n++) {
         await tap('👐 ' + L('Push', 'Anschubsen'), id, { el: w.target, wait: n ? 3000 : 0 });
@@ -662,7 +666,7 @@
       await say('Chamy', 'My secret!', 'Mein Geheimnis!', id);
       await w.camera('wide'); alive(id);
       await say('Emil', 'Now I push you!', 'Jetzt schubse ich dich an!', id);
-      await say(N, 'Help Emil push Chamy, and watch.', 'Hilf Emil, Chamy anzuschubsen, und schau.', id);
+      tell('Help Emil push Chamy, and watch.', 'Hilf Emil, Chamy anzuschubsen, und schau.', id);
       for (var n = 1; n <= 2; n++) {
         await tap('👐 ' + L('Push', 'Anschubsen'), id, { el: w.target, wait: n > 1 ? 3000 : 0 });
         w.pushChamy(n);
@@ -708,7 +712,7 @@
       b1.secret();
       await say('Chamy', 'A surprise! You’ll see later!', 'Eine Überraschung! Das siehst du später!', id);
       await b1.arrive(); alive(id);
-      await say(N, 'Here comes the tram. Can you ring the bell?', 'Da kommt die Straßenbahn. Kannst du klingeln?', id);
+      tell('Here comes the tram. Can you ring the bell?', 'Da kommt die Straßenbahn. Kannst du klingeln?', id);
       await tap('🔔 ' + L('Ring the bell', 'Klingeln'), id, { el: b1.bell });
       await b1.ring(); alive(id);
       st.b1 = b1; st.shown = 'stop';
@@ -720,7 +724,7 @@
       var b1 = st.shown === 'stop' && st.b1;
       if (!b1) { b1 = window.ChamyBim1(svg, SFX); b1.atStop(); }
       b1.pullUp();
-      await say(N, 'Press the button to open the door.', 'Drück auf den Knopf, dann geht die Tür auf.', id);
+      tell('Press the button to open the door.', 'Drück auf den Knopf, dann geht die Tür auf.', id);
       b1.glow();
       await tap('🔘 ' + L('Open the door', 'Tür öffnen'), id, { el: b1.button });
       await b1.openDoor(); alive(id);
@@ -781,7 +785,7 @@
       b1.closeUp(false); await sleep(900, id);
       b1.point();
       await say('Leo', 'Look. There is another window. Shall we go there?', 'Schau, da ist noch ein Fenster. Gehen wir hin?', id);
-      await say(N, 'Can you find the other window?', 'Findest du das andere Fenster?', id);
+      tell('Can you find the other window?', 'Findest du das andere Fenster?', id);
       await tap('🪟 ' + L('The other window', 'Das andere Fenster'), id, { el: b1.free });
       await b1.cross(); alive(id);
       b1.colour('green'); music('calm'); // nothing to explain, the child sees it
@@ -819,7 +823,7 @@
       var s1 = window.ChamyScene1(svg, SFX);
       await s1.enter(); alive(id);
       await say(N, 'Today is Mila’s birthday. Chamy has a present for her. But look, the present is moving!', 'Heute hat Mila Geburtstag. Chamy hat ein Geschenk für sie. Aber schau, das Geschenk bewegt sich!', id);
-      await say(N, 'Can you tap the box?', 'Kannst du auf die Schachtel tippen?', id);
+      tell('Can you tap the box?', 'Kannst du auf die Schachtel tippen?', id);
       var tapped = tap('👆 ' + L('Tap the box', 'Auf die Schachtel tippen'), id, { el: s1.box });
       s1.box.onclick = function () { var b = actions.querySelector('button'); if (b) b.click(); };
       await tapped;
@@ -832,7 +836,7 @@
       await s1.pull(dragged); alive(id);
       s1.wink();
       await say(N, 'Hop! What could be in there? We’ll find out later, with Mila.', 'Hopp! Was ist da wohl drin? Das finden wir später mit Mila heraus.', id);
-      await say(N, 'Behind the door is Mila’s party. Can you knock?', 'Hinter der Tür ist Milas Fest. Kannst du anklopfen?', id);
+      tell('Behind the door is Mila’s party. Can you knock?', 'Hinter der Tür ist Milas Fest. Kannst du anklopfen?', id);
       await tap('✊ ' + L('Knock', 'Anklopfen'), id, { el: s1.door });
       await s1.openDoor(); alive(id);
       return 'party';
@@ -949,7 +953,7 @@
     knock: async function (id) {
       // 5. three knocks (animated, see story-scene7.js)
       var s7 = window.ChamyScene7(svg, SFX);
-      await say(N, 'Knock three times on the lid.', 'Klopf dreimal auf den Deckel.', id);
+      tell('Knock three times on the lid.', 'Klopf dreimal auf den Deckel.', id);
       await knockOn(s7.box, '✊ ' + L('Knock', 'Klopfen') + ' 1', id);
       s7.knock(); await say(ALL, count[0] + '!', count[0] + '!', id);
       s7.peek(); await sleep(900, id);
@@ -1060,7 +1064,7 @@
     await say('Chamy', 'Oh, Emil. You were first. I’m sorry.', 'Oh, Emil. Du warst zuerst da. Entschuldigung.', id);
     w.dry();
     await sleep(900, id);
-    await say(N, 'Chamy gets off. Where is Chamy’s place? Tap it.', 'Chamy steigt ab. Wo ist Chamys Platz? Tipp darauf.', id);
+    tell('Chamy gets off. Where is Chamy’s place? Tap it.', 'Chamy steigt ab. Wo ist Chamys Platz? Tipp darauf.', id);
     w.showPlace();
     await tap('👣 ' + L('Behind Emil', 'Hinter Emil'), id, { el: w.place });
     await w.jumpBack(); alive(id);
@@ -1225,16 +1229,30 @@
   // Chamy is ticklish and Mila waves back. Only while there is music: the decisions,
   // feelings and explanations are quiet, and nothing should distract from them.
   var tickledAt = 0;
-  // While someone speaks a touch only makes a little ear wiggle: listen first.
+  // While someone speaks a touch only shows an ear with sound going into it: listen first.
   var earAt = 0;
   function listenEar() {
-    if (Date.now() - earAt < 900) return;
+    if (Date.now() - earAt < 1300) return;
     earAt = Date.now();
-    var g = shapeIn(svg, 'g', { transform: 'translate(200 40)', 'pointer-events': 'none' });
-    var ear = shapeIn(g, 'text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 34 });
-    ear.textContent = '👂';
-    ear.animate([0, -16, 14, -10, 0].map(function (d, i) { return { transform: 'rotate(' + d + 'deg)', opacity: i === 0 || i === 4 ? 0 : 1 }; }), { duration: 900 });
-    setTimeout(function () { g.remove(); }, 900);
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var g = shapeIn(svg, 'g', { transform: 'translate(212 30) scale(.6)', 'pointer-events': 'none' });
+    var all = shapeIn(g, 'g', {}), line = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    function path(d, attrs) { return shapeIn(all, 'path', Object.assign({ d: d }, line, attrs)); }
+    shapeIn(all, 'rect', { x: -86, y: -42, width: 122, height: 84, rx: 42, fill: '#fff', stroke: '#1f2a44', 'stroke-width': 3 });
+    // drawn, so it looks the same and sharp on every device
+    path('M-10 30C-19 31 -22 22 -17 15C-13 9 -21 4 -21 -8C-21 -24 -9 -33 4 -33C18 -33 26 -21 24 -8C22 5 11 9 9 17C7 27 1 30 -10 30Z', { fill: '#fbd2b0', stroke: '#5a3b22', 'stroke-width': 3.2 });
+    path('M-11 -6C-12 -19 -2 -24 7 -22C16 -20 18 -11 15 -4C12 2 5 3 3 10C2 15 -3 18 -7 15', { stroke: '#c9805c', 'stroke-width': 3.2 });
+    path('M-10 -2C-2 -8 7 -5 5 2C3 7 -4 5 -3 12', { stroke: '#c9805c', 'stroke-width': 3 });
+    // three waves of sound, one after the other, into the ear
+    [0, 1, 2].forEach(function (i) {
+      var wave = path('M0 -17Q11 0 0 17', { stroke: '#2f8fd0', 'stroke-width': 5 });
+      var at = function (x, size) { return 'translate(' + x + 'px,0px) scale(' + size + ')'; };
+      if (still) { wave.style.transform = at(-66 + i * 16, 1.2 - i * .25); return; }
+      wave.animate([{ transform: at(-72, 1.3), opacity: 0 }, { transform: at(-56, 1.1), opacity: 1, offset: .25 }, { transform: at(-20, .45), opacity: 1, offset: .85 }, { transform: at(-10, .3), opacity: 0 }],
+        { duration: 600, delay: i * 180, fill: 'both' });
+    });
+    all.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .12 }, { transform: 'scale(1)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .88 }, { transform: 'scale(.9)', opacity: 0 }], { duration: 1300, fill: 'both' });
+    setTimeout(function () { g.remove(); }, 1300);
   }
   // waiting for the child, and the touch went somewhere else: the guide jumps to show where
   function nudge() {

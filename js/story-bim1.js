@@ -652,7 +652,7 @@
       },
       ring: async function () {
         anim(bell, [0, 28, -28, 20, -14, 0].map(function (d) { return { transform: 'rotate(' + d + 'deg)' }; }), { duration: 900 });
-        sfx.bim();
+        sfx.bell();
         var fx = $('.b1-fx');
         [[180, 34], [232, 20]].forEach(function (p, i) {
           var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
