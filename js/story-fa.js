@@ -21,7 +21,7 @@ window.CHAMY_FA = {
  "Oh, Emil. You were first. I’m sorry.": "وای امیل، اول تو بودی. ببخشید.",
  "Chamy gets off. Where is Chamy’s place? Tap it.": "چَمی پیاده می‌شه. جای چَمی کجاست؟ بزن روش.",
  "After you, it’s my turn.": "بعد از تو، نوبتِ منه.",
- "Waiting is hard. After you, it’s my turn.": "صبر کردن سخته. بعد از تو، نوبتِ منه.",
+ "Waiting is hard. But I can do it. After you, it’s my turn.": "صبر کردن سخته. ولی من می‌تونم. بعد از تو نوبتِ منه.",
  "Emil is happy. Why is Emil happy?": "امیل خوشحاله. چرا امیل خوشحاله؟",
  "Thank you for waiting!": "مرسی که صبر کردی!",
  "Chamy is happy and turns yellow.": "چَمی خوشحاله و زرد می‌شه.",

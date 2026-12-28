@@ -1053,7 +1053,7 @@
   }
   async function swingBehind(w, id) {
     w.fidget();
-    await say('Chamy', 'Waiting is hard. After you, it’s my turn.', 'Warten ist schwer. Nach dir bin ich dran.', id);
+    await say('Chamy', 'Waiting is hard. But I can do it. After you, it’s my turn.', 'Warten ist schwer. Aber ich schaffe das. Nach dir bin ich dran.', id);
     w.joy();
     await w.camera('emil'); alive(id);
     await say(N, 'Emil is happy. Why is Emil happy?', 'Emil ist fröhlich. Warum ist Emil fröhlich?', id);
