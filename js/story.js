@@ -187,7 +187,8 @@
   }
   // Recorded lines (assets/story/audio) are used when they exist; otherwise the browser voice
   var recorded = [], clip = null, VOICES = BASE + 'assets/story/audio/' + (FA ? 'fa/' : DE ? 'de/' : '');
-  fetch(VOICES + 'index.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { recorded = l; }).catch(function () {});
+  fetch(VOICES + 'index.json', { cache: 'no-cache' }).then( // or new lines stay silent until the cached list expires
+    function (r) { return r.ok ? r.json() : []; }).then(function (l) { recorded = l; }).catch(function () {});
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
   // loudness of a clip in 40 ms steps (0..1), so the mouth follows the voice
   function envelope(url) {
