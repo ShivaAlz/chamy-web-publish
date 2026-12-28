@@ -54,3 +54,10 @@
 .b3-still .b3-city,.st-still .b3-city{animation-play-state:paused}
 @keyframes b3-city{from{transform:translateX(0)}to{transform:translateX(120px)}}
 @media (prefers-reduced-motion:reduce){.b3-city{animation:none}}
+
+/* note on screen time, under the story cards */
+.screen-note{max-width:720px;margin:34px auto 0;text-align:center}
+.screen-note h3{margin:0 0 8px;font-size:clamp(21px,2.6vw,26px)}
+.screen-note p{margin:0 0 10px;font-size:17px}
+.screen-note .screen-src{font-size:13.5px;color:var(--ink-soft)}
+.screen-note a{color:var(--ink-soft)}
