@@ -1089,7 +1089,7 @@
     await sleep(900, id);
     await b1.walkOut(2400); alive(id);
     b1.lady('glad');
-    b1.colour('happy'); music('calm');
+    music('calm');
     await say(BERGER, 'Thank you for making room!', 'Danke, dass ihr Platz macht!', id);
   }
   async function bimWait(b1, id) {
@@ -1103,8 +1103,7 @@
     await sleep(1450, id);
     await Promise.all([say(N, '…and out.', '…und ausatmen.', id), breath, b1.walkOut(2400)]); alive(id);
     b1.lady('glad');
-    // the thanks is what makes Chamy happy
-    b1.colour('happy'); music('calm');
+    music('calm'); // Chamy stays green: waiting calmly is not a new colour
     await say(BERGER, 'Thank you for making room!', 'Danke, dass ihr Platz macht!', id);
     b1.closeUp(true);
     await say(N, 'How does Mrs Berger feel?', 'Wie fühlt sich Frau Berger?', id);
