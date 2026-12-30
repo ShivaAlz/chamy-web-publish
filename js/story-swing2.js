@@ -265,6 +265,7 @@
 
     return {
       leaf: me.leaf,
+      emil: emil.querySelector('.k-head'), // the face: it is what the close-up shows
       cards: [cardA, cardB, cardNext],
       enter: me.walkIn,
       fall: me.fall,

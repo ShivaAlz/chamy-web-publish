@@ -70,9 +70,10 @@
     }
     var tail = '<g class="b1-tail" style="transform-origin:315px 900px">' + path(TAIL, skin, c.line, 17) +
       path(SPIRAL, 'none', c.line, 15) + '</g>';
-    var body = path(BODY, skin, c.line, 17) + within('body', '<path d="' + BELLY + '" fill="' + c.belly + '"/>' + soft('M300 620H720V690C620 735 420 735 300 690Z', c.shade, .35));
+    // shy has no front legs to cover the straight bottom of the body: round it, as in the drawing
+    var body = path(shy ? BODY.replace('L330 975L690 975', 'L325 945C390 1012 630 1012 695 945') : BODY, skin, c.line, 17) + within('body', (shy ? '<ellipse cx="515" cy="852" rx="100" ry="128" fill="' + c.belly + '"/>' : '<path d="' + BELLY + '" fill="' + c.belly + '"/>') + soft('M300 620H720V690C620 735 420 735 300 690Z', c.shade, .35));
     var legs = shy
-      ? '<g class="b1-stepA">' + path(PAWS[0][0], skin, c.line, 15) + path(PAWS[0][1], 'none', c.line, 9) + '</g><g class="b1-stepB">' + path(PAWS[3][0], skin, c.line, 15) + path(PAWS[3][1], 'none', c.line, 9) + '</g>'
+      ? '<g transform="translate(98 0)"><g class="b1-stepA">' + path(PAWS[0][0], skin, c.line, 15) + path(PAWS[0][1], 'none', c.line, 9) + '</g></g><g transform="translate(-98 0)"><g class="b1-stepB">' + path(PAWS[3][0], skin, c.line, 15) + path(PAWS[3][1], 'none', c.line, 9) + '</g></g>'
       : '<g class="b1-stepB">' + path(FRONT[0], skin, c.line, 17) + paw(1) + '</g><g class="b1-stepA">' + path(FRONT[1], skin, c.line, 17) + paw(2) + '</g>';
     var haunches = shy ? hind(0) + hind(1) : '<g class="b1-stepA">' + hind(0) + paw(0) + '</g><g class="b1-stepB">' + hind(1) + paw(3) + '</g>';
     var head = path(HEAD, skin, c.line, 17);

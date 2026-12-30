@@ -1064,18 +1064,16 @@
     await w.jumpOn(); alive(id);
     w.cry(); // first the face, then the words
     await w.camera('emil'); alive(id);
-    await sleep(1200, id);
-    await say('Emil', 'But… it was my turn.', 'Aber… ich war doch dran.', id);
+    await sleep(400, id);
+    await say('Emil', 'Oh no! It was my turn.', 'Oh nein! Ich war doch dran.', id);
     await say(N, 'How does Emil feel?', 'Wie fühlt sich Emil?', id);
-    await sleep(1600, id);
-    await say(N, 'Emil is sad. Why is Emil sad?', 'Emil ist traurig. Warum ist Emil traurig?', id);
-    await sleep(1600, id);
+    // the child does something: a touch on Emil, and Emil tells why
+    tell('Tap Emil.', 'Tipp auf Emil.', id);
+    await tap('💬 ' + L('Tap Emil', 'Auf Emil tippen'), id, { el: w.emil, wait: 4000 }); // the hand comes late, so the face is seen first
     await say('Emil', 'I waited so long. And now someone else is on the swing.', 'Ich habe so lange gewartet. Und jetzt sitzt jemand anderer auf der Schaukel.', id);
     await w.camera('wide'); alive(id);
     w.colour('shy');
-    await sleep(1200, id);
-    await say(N, 'Chamy turns light blue.', 'Chamy wird hellblau.', id);
-    await sleep(900, id);
+    await sleep(1200, id); // the child sees the new colour
     await say(N, 'Chamy is embarrassed.', 'Chamy ist verlegen.', id);
     await say('Chamy', 'Oh, Emil. You were first. I’m sorry.', 'Oh, Emil. Du warst zuerst da. Entschuldigung.', id);
     w.dry();
