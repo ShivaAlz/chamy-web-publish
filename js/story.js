@@ -16,7 +16,7 @@
   card.className = 'clay story';
   card.style.setProperty('--c', '#C9A6E8');
   card.innerHTML =
-    '<div class="cover cover-img" aria-hidden="true" style="background-image:url(' + BASE + 'assets/story/cover-birthday.webp?v=2);background-position:center"></div><div class="body">' +
+    '<div class="cover cover-img" aria-hidden="true" style="background-image:url(' + BASE + 'assets/story/cover-birthday.webp?v=3);background-position:center"></div><div class="body">' +
     '<h3>' + L('Mila’s birthday', 'Milas Geburtstag') + '</h3>' +
     '<p>' + L('Someone else’s big moment: waiting, asking and taking turns.', 'Der große Moment von jemand anderem: warten, fragen, sich abwechseln.') + '</p>' +
     '<button type="button" class="clay-btn primary st-open">▶ ' + L('Play', 'Spielen') + '</button></div>';

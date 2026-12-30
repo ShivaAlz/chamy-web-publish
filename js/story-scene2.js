@@ -78,6 +78,10 @@
       // fringe
       '<path d="M-37 1C-43 -30 -22 -44 2 -43C28 -42 43 -26 37 1C31 -6 26 -13 22 -21C12 -19 -8 -17 -24 -19C-27 -10 -31 -3 -37 1Z" fill="' + HAIR + '" ' + O + '/>' +
       '<path d="M-22 -31Q-8 -39 8 -36" stroke="#b9774a" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      // the birthday crown: today is Mila's day
+      '<path d="M-21 -35L-25 -59L-11 -49L0 -66L11 -49L25 -59L21 -35Q0 -43 -21 -35Z" fill="#FFC928" ' + O + '/>' +
+      '<circle cx="-25" cy="-60" r="3.6" fill="#FFC928" ' + O + '/><circle cx="0" cy="-67" r="3.6" fill="#FFC928" ' + O + '/><circle cx="25" cy="-60" r="3.6" fill="#FFC928" ' + O + '/>' +
+      '<circle cx="0" cy="-47" r="4" fill="#E8604C"/><circle cx="-13" cy="-43" r="2.6" fill="#6DC3E3"/><circle cx="13" cy="-43" r="2.6" fill="#6DC3E3"/>' +
       // round, raised eyebrows; the sad ones replace them
       (sad ? '' : '<path class="m-brow" d="M-21 -12Q-14.5 -18 -8 -13.5M21 -12Q14.5 -18 8 -13.5" stroke="#5a3b22" stroke-width="2.2" fill="none" stroke-linecap="round"/>') +
       (sad ? '<path d="M-22 -9L-9 -14M22 -9L9 -14" stroke="#5a3b22" stroke-width="2.6" stroke-linecap="round"/><path d="M21 10q7 11 0 14q-7 -3 0 -14" fill="#6DC3E3"/>' : '') +
