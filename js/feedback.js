@@ -55,6 +55,7 @@
       ['I would only use it if free', 'Ich würde es nur kostenlos nutzen']], true)) +
     question(q[6], choices('preferred_format', [
       ['On a phone or tablet, together with an adult', 'Am Handy oder Tablet, gemeinsam mit einem Erwachsenen'],
+      ['On a phone or tablet, on their own', 'Am Handy oder Tablet, allein'],
       ['Audio only, without a screen', 'Nur zum Hören, ohne Bildschirm'],
       ['Printed story cards or a picture book', 'Gedruckte Bildkarten oder ein Bilderbuch'],
       ['A mix of these', 'Eine Mischung davon'],
