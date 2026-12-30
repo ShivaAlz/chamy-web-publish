@@ -1381,9 +1381,9 @@
   var curtain = null;
   function drawCurtain() { if (curtain) curtain.remove(); curtain = null; }
   function opening() {
-    var LONG = 3900; // every movement shares this clock, keys are [seconds, look]
+    var LONG = 4300; // every movement shares this clock, keys are [seconds, look]
     function play(el, keys, more) {
-      var frames = keys.map(function (k) { var f = { offset: k[0] * 1000 / LONG }; for (var p in k[1]) f[p] = k[1][p]; return f; });
+      var frames = keys.map(function (k) { var f = { offset: k[0] * 1000 / LONG, easing: k[2] || 'ease-in-out' }; for (var p in k[1]) f[p] = k[1][p]; return f; });
       var opts = { duration: LONG, fill: 'both' };
       for (var p in more) opts[p] = more[p];
       return el.animate(frames, opts);
@@ -1450,38 +1450,87 @@
       function spline(k) { return .5 * (2 * a[k] + (b[k] - p[k]) * u + (2 * p[k] - 5 * a[k] + 4 * b[k] - n[k]) * u * u + (3 * a[k] - p[k] - 3 * b[k] + n[k]) * u * u * u); }
       return { x: spline(1), y: spline(2) };
     }
-    var begun = performance.now();
+    var whistle = null, begun = performance.now();
     (function frame() {
       if (!c.isConnected && curtain !== c) return;
-      var t = (performance.now() - begun) / 1000, out = t > 1.08 && t < 2.68;
+      var now = (performance.now() - begun) / 1000, t = now - .14, out = t > 1.08 && t < 2.68;
       tongue.style.display = out ? '' : 'none';
       var tip = tipAt(t);
       if (out) drawTongue(tip);
       var open = part(t, .98, 1.1) - part(t, 2.66, 2.76);
       mouth.style.display = open > .01 ? '' : 'none';
       mouth.style.transform = 'scale(1,' + Math.max(.1, open) + ')';
-      smile.style.display = open > .01 ? 'none' : '';
+      var whistling = now < .96;
+      if (whistle) whistle.style.display = whistling ? '' : 'none';
+      smile.style.display = open > .01 || whistling ? 'none' : '';
       // each eye goes cross as the tongue wipes over it: first the right one, then the left
       Array.prototype.forEach.call(pupils, function (p, i) {
-        var cross = i % 2 ? part(t, 1.48, 1.68) : part(t, 1.98, 2.18);
+        var cross = (i % 2 ? part(t, 1.48, 1.68) : part(t, 1.98, 2.18)) - part(t, 2.68, 2.86);
         p.style.transition = 'none';
         p.style.transform = 'translate(' + (i % 2 ? -18 : 18) * cross + 'px,' + 6 * cross + 'px)';
       });
-      if (t < LONG / 1000) requestAnimationFrame(frame);
+      if (now < LONG / 1000) requestAnimationFrame(frame);
     })();
     function pose(x, y, deg, sx, sy) { return { transform: 'translate(' + x + '%,' + (typeof y === 'string' ? y : y + '%') + ') rotate(' + deg + 'deg) scale(' + sx + ',' + sy + ')' }; }
     play(body, [
-      [0, pose(0, '75vh', 0, 1, 1)], [0.3, pose(0, '49vh', -10, 1, 1)], [0.5, pose(0, '49vh', 10, 1, 1)], // only the eyes peek up
-      [0.72, pose(0, -16, 0, .92, 1.12)], [0.86, pose(0, 0, 0, 1.18, .82)], [1.02, pose(0, 0, 0, 1, 1)], // boing
-      [1.3, pose(0, 0, -6, 1, 1)], [1.8, pose(0, 2, 0, 1.04, .96)], [2.3, pose(0, 0, 6, 1, 1)], [2.66, pose(0, 0, 0, 1, 1)], // leans with the lick
-      [2.85, pose(0, 3, -7, 1.08, .92)], [3.05, pose(0, -2, 7, .97, 1.04)], [3.25, pose(0, 0, -4, 1, 1)], [3.9, pose(0, 0, 0, 1, 1)]]); // dizzy
-    // the tail wags with every movement: a flick on the boing, slow swings with the lick, fast when dizzy
-    play($('.b1-tail'), [[0, 0], [0.55, 0], [0.72, -34], [0.86, 22], [1.02, -10], [1.3, 20], [1.55, -24], [1.8, 20], [2.05, -24], [2.3, 20], [2.66, -14],
-      [2.78, 30], [2.9, -30], [3.02, 28], [3.14, -28], [3.26, 22], [3.4, -18], [3.6, 10], [3.9, 0]].map(function (k) { return [k[0], { transform: 'rotate(' + k[1] + 'deg)' }]; }));
+      [0, pose(0, '75vh', 0, 1, 1), 'cubic-bezier(.2,.7,.3,1)'], [0.18, pose(0, '24vh', 0, 1, 1)], [0.32, pose(0, '23vh', -8, 1, 1)], [0.48, pose(0, '24vh', 8, 1, 1)], [0.64, pose(0, '23vh', -6, 1, 1)], [0.76, pose(0, '24vh', 5, 1, 1)], // strolls up whistling
+      [0.88, pose(0, '28vh', 0, 1.1, .9), 'cubic-bezier(.2,.8,.3,1)'], // gathers itself
+      [0.98, pose(0, -15, 0, .93, 1.11), 'cubic-bezier(.5,0,.8,.6)'],
+      [1.12, pose(0, 0, 0, 1.17, .83), 'ease-out'], [1.26, pose(0, -5, 0, .96, 1.04)], // boing on the big note
+      [1.44, pose(0, 0, -6, 1.04, .96)], [1.6, pose(0, -3, -2, .98, 1.02)], [1.76, pose(0, 0, 6, 1.04, .96)], [2, pose(0, -2, 2, .98, 1.02)],
+      [2.22, pose(0, 1, -6, 1.04, .96)], [2.45, pose(0, -2, 0, .98, 1.02)], [2.68, pose(0, 2, 0, 1.09, .91)], // dances with the lick
+      [2.9, pose(0, 0, 0, 1.05, .95)], [3.1, pose(0, -6, 0, .97, 1.04)], [3.32, pose(0, 0, 0, 1.04, .96)], // one little hop on the peak
+      [3.45, pose(0, -1, -7, 1, 1)], [3.9, pose(0, 0, -7, 1, 1)], [4.3, pose(0, 0, -7, 1, 1)]]); // head on one side for the wink
+    function turns(el, keys, origin) {
+      if (origin) el.style.transformOrigin = origin;
+      return play(el, keys.map(function (k) { return [k[0], { transform: 'rotate(' + k[1] + 'deg)' }]; }));
+    }
+    // the front paws swing out from the shoulders: left, right, then both up
+    turns($('.op-green').querySelectorAll('.b1-stepB')[1], [[0, 0], [1.3, 0], [1.44, 80], [1.6, 20], [1.76, 0], [2.08, 0], [2.22, 70], [2.45, 10], [2.68, 0],
+      [3.08, 110], [3.3, 100], [3.7, 0], [4.3, 0]], '385px 760px');
+    turns($('.op-green').querySelectorAll('.b1-stepA')[1], [[0, 0], [1.6, 0], [1.76, -80], [1.92, -20], [2.08, 0], [2.3, 0], [2.45, -70], [2.62, -10], [2.72, 0],
+      [3.08, -110], [3.3, -100], [3.7, 0], [4.3, 0]], '625px 760px');
+    // the tail follows a moment after the body, which makes the whole of Chamy feel soft
+    turns($('.b1-tail'), [[0, 0], [0.82, 0], [1, 12], [1.18, -32], [1.36, 22], [1.54, -18], [1.72, 20], [1.9, -22], [2.12, 18], [2.34, -22], [2.56, 18],
+      [2.82, -10], [3.12, 16], [3.45, -10], [3.75, 4], [4.05, 0], [4.3, 0]]);
+    // and a wink to say goodbye
+    play(body.querySelectorAll('.op-green .s1-lid')[1], [[0, 0], [3.36, 0], [3.48, 1], [3.72, 1], [3.84, 0], [4.3, 0]].map(function (k) { return [k[0], { transform: 'scaleY(' + k[1] + ')' }]; }));
+    // the head arrives a moment after the body: [seconds, degrees, dip on the 900x1050 sheet]
+    var nod = [[0, 0, 0], [0.3, 4, 0], [0.46, -5, 0], [0.62, 4, 0], [0.74, 0, 0], [0.86, 0, 12], [1.02, 0, -16], [1.14, 0, -6], [1.24, 0, 36], [1.4, 3, -14],
+      [1.56, 6, 4], [1.72, -3, 10], [1.9, -8, -6], [2.1, 2, 10], [2.34, 8, -6], [2.56, -3, 6], [2.8, -1, 14], [3.1, 0, -10], [3.36, 0, 16], [3.6, 0, -3], [3.85, 0, 0], [4.3, 0, 0]];
+    // head, face, mouth and tongue move as one, around the neck (the last two are drawn three times smaller)
+    function together(parts) {
+      var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      parts[0].parentNode.insertBefore(g, parts[0]);
+      parts.forEach(function (p) { g.appendChild(p); });
+      return g;
+    }
+    var sheet = $('.op-green > g'), headParts = [], next = sheet.querySelectorAll('.b1-stepA')[1].nextSibling;
+    function drawn(tag, attrs) {
+      var el = sheet.appendChild(document.createElementNS('http://www.w3.org/2000/svg', tag));
+      for (var a in attrs) el.setAttribute(a, attrs[a]);
+      return el;
+    }
+    // pursed lips while whistling, part of the head
+    whistle = drawn('ellipse', { cx: 514, cy: 550, rx: 27, ry: 31, fill: '#5c241f', stroke: '#3f6414', 'stroke-width': 14 });
+    whistle.style.transformOrigin = '514px 550px';
+    play(whistle, [[0, 1], [0.14, 1.25], [0.3, .8], [0.46, 1.25], [0.62, .8], [0.76, 1.25], [0.94, .8], [4.3, .8]].map(function (k) { return [k[0], { transform: 'scale(' + k[1] + ')' }]; }));
+    while (next) { headParts.push(next); next = next.nextSibling; }
+    // a note floats off with each whistled tone
+    [[0.14, '♪', 1], [0.46, '♫', -1], [0.76, '♪', 1]].forEach(function (n) {
+      var note = drawn('text', { x: 514, y: 560, 'text-anchor': 'middle', 'font-size': 170, fill: '#46701a', stroke: '#fff', 'stroke-width': 18, 'paint-order': 'stroke' });
+      note.textContent = n[1];
+      function at(x, y, o) { return { opacity: o, transform: 'translate(' + x * n[2] + 'px,' + y + 'px)' }; }
+      play(note, [[0, at(0, 0, 0)], [n[0], at(90, 30, 0)], [n[0] + .12, at(340, 30, 1)], [n[0] + .45, at(500, -130, 1)], [n[0] + .7, at(560, -270, 0)], [4.3, at(560, -270, 0)]]);
+    });
+    [[together(headParts), 1], [together([mouth]), 1 / 3], [together([tongue]), 1 / 3]].forEach(function (h) {
+      h[0].style.transformOrigin = 480 * h[1] + 'px ' + 640 * h[1] + 'px';
+      play(h[0], nod.map(function (k) { return [k[0], { transform: 'translate(0px,' + k[2] * h[1] + 'px) rotate(' + k[1] + 'deg)' }]; }));
+    });
     // first Chamy fades away, then the background, and the story is there
-    box.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 3150 / LONG }, { opacity: 0, offset: 3600 / LONG }, { opacity: 0, offset: 1 }], { duration: LONG, fill: 'both' });
+    box.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 3850 / LONG }, { opacity: 0, offset: 4150 / LONG }, { opacity: 0, offset: 1 }], { duration: LONG, fill: 'both' });
     player.appendChild(c);
-    play(c, [[0, { opacity: 1 }], [3.4, { opacity: 1 }], [3.9, { opacity: 0 }]])
+    play(c, [[0, { opacity: 1 }], [3.95, { opacity: 1 }], [4.3, { opacity: 0 }]])
       .onfinish = function () { c.remove(); if (curtain === c) curtain = null; };
   }
   function start(at) {
@@ -1492,12 +1541,12 @@
     drawCurtain();
     function go() { story(id, at || first).catch(function (e) { if (e !== STOP) throw e; }); }
     if (at) return go();
-    state = {}; SFX.intro(); tuneEnds = Date.now() + 3900;
+    state = {}; SFX.intro(); tuneEnds = Date.now() + 4300;
     if (stillness || !window.ChamySvg) return go(); // without the drawing, no opening
     skipBtn.hidden = true;
     opening();
     // the scene starts just before the curtain opens
-    setTimeout(function () { if (id === run) go(); }, 3400);
+    setTimeout(function () { if (id === run) go(); }, 3900);
   }
   function close() {
     run++; hush(); drawCurtain(); quietNow(); player.hidden = true; document.body.classList.remove('st-lock');
