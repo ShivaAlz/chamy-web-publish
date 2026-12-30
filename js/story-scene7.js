@@ -26,6 +26,10 @@
     '<ellipse cx="-9" cy="-2" rx="6" ry="3.5" fill="#55ad42" ' + G + '/><ellipse cx="9" cy="-2" rx="6" ry="3.5" fill="#55ad42" ' + G + '/>';
 
 
+  // the wind-up key in the frog's side, so it is clearly a toy and not a live frog in a box
+  var KEY = '<g transform="translate(19 -21)"><g class="s7-key" style="transform-origin:left center;transform-box:fill-box"><path d="M0 0h10" stroke="#b98a10" stroke-width="4"/>' +
+    '<circle cx="15" cy="-6" r="6" fill="none" stroke="#FFC928" stroke-width="4"/><circle cx="15" cy="6" r="6" fill="none" stroke="#FFC928" stroke-width="4"/></g></g>';
+
   function room() {
     var flags = '<path d="M0 14Q200 54 400 14" stroke="#5a3b22" stroke-width="2" fill="none"/>' + [28, 78, 128, 178, 228, 278, 328, 378].map(function (x, i) {
       var y = 34 - Math.floor(Math.abs(200 - x) / 14);
@@ -96,7 +100,7 @@
       '<path d="M35 4C17 -18 4 4 35 4C66 4 53 -18 35 4" fill="#FFC928" stroke="#b98a10" stroke-width="2"/></g>' +
       '</g></g></g>' +
       window.ChamyTongue.markup('s7') +
-      '<g class="s7-frog" style="display:none">' + FROG + '</g>' +
+      '<g class="s7-frog" style="display:none">' + KEY + FROG + '</g>' +
       '<g class="s7-fx"></g>';
   }
 
@@ -173,7 +177,9 @@
       },
       // the frog jumps out and lands on Chamy's party hat
       jump: function () {
-        sfx.hop(); eye.style.display = 'none'; open(34, 26); look(9, -6);
+        sfx.windup(); sfx.hop(); eye.style.display = 'none'; open(34, 26); look(9, -6);
+        // the key spins while the frog is on the move
+        anim($('.s7-key'), [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.15)' }, { transform: 'scaleY(-1)' }, { transform: 'scaleY(.15)' }, { transform: 'scaleY(1)' }], { duration: 320, iterations: 9, easing: 'linear' });
         frog.style.display = '';
         var land = 'translate(126px,62px) scale(.85)';
         frog.style.transform = land;
@@ -194,6 +200,19 @@
           anim(frog, [{ transform: land }, { transform: 'translate(126px,57px) scale(.85)' }, { transform: land }], { duration: 300, iterations: 4 });
         }, calm ? 0 : 1300);
         setTimeout(function () { if (alive()) mila.raise(0, 0); }, 3000);
+      },
+      // it is Mila's present: the frog hops from the hat into her hands
+      toMila: function () {
+        var from = 'translate(126px,62px) scale(.85)', held = 'translate(340px,200px) scale(.85)';
+        sfx.windup(); sfx.hop(); look(15, 7); mila.lean(0); mila.raise(-38, 38);
+        frog.style.transform = held;
+        anim(frog, [{ transform: from }, { transform: 'translate(235px,38px) scale(1.05) rotate(14deg)', offset: .5 }, { transform: held }], { duration: 900, easing: 'ease-in-out' });
+        anim($('.s7-key'), [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.15)' }, { transform: 'scaleY(-1)' }, { transform: 'scaleY(.15)' }, { transform: 'scaleY(1)' }], { duration: 320, iterations: 7, easing: 'linear' });
+        setTimeout(function () {
+          if (!alive()) return;
+          sfx.ribbit(); sfx.giggle();
+          anim($('.s7-mila'), [{ transform: 'translateY(0px)' }, { transform: 'translateY(-9px)' }, { transform: 'translateY(0px)' }], { duration: 340, iterations: 2 });
+        }, calm ? 0 : 900);
       }
     };
   };

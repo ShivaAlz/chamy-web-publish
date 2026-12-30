@@ -120,7 +120,7 @@ window.CHAMY_FA = {
  "Dad": "بابا",
  "Mila’s birthday": "تولدِ میلا",
  "Story: Mila’s birthday": "داستان: تولدِ میلا",
- "Someone else’s big moment: waiting, asking and taking turns.": "لحظهٔ مهمِ یکی دیگه: صبر کردن، اجازه گرفتن و نوبتی بازی کردن.",
+ "Someone else’s big moment: waiting and being happy for them.": "لحظهٔ مهمِ یکی دیگه: صبر کردن و با هم خوشحال شدن.",
  "Tap the box": "بزن روی جعبه",
  "Pull!": "بکش!",
  "Knock": "در بزن",

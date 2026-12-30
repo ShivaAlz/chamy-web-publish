@@ -18,7 +18,7 @@
   card.innerHTML =
     '<div class="cover cover-img" aria-hidden="true" style="background-image:url(' + BASE + 'assets/story/cover-birthday.webp?v=3);background-position:center"></div><div class="body">' +
     '<h3>' + L('Mila’s birthday', 'Milas Geburtstag') + '</h3>' +
-    '<p>' + L('Someone else’s big moment: waiting, asking and taking turns.', 'Der große Moment von jemand anderem: warten, fragen, sich abwechseln.') + '</p>' +
+    '<p>' + L('Someone else’s big moment: waiting and being happy for them.', 'Der große Moment von jemand anderem: warten und sich mitfreuen.') + '</p>' +
     '<button type="button" class="clay-btn primary st-open">▶ ' + L('Play', 'Spielen') + '</button></div>';
   grid.insertBefore(card, grid.firstChild);
 
@@ -124,7 +124,7 @@
   // Background music: very quiet, quieter still while someone speaks, and silent
   // during decisions, explanations and feelings (no music() = silence)
   var LEVEL = { calm: 0.2, party: 0.11 };
-  var SCENE_MUSIC = { door: 'calm', party: 'party', candles: 'party', guess: 'party', knock: 'party', turn: 'calm', bim1: 'calm', bim2: 'calm', bim3: 'calm', bim4: 'calm', swing1: 'calm', swing2: 'calm', swing4: 'calm', swing5: 'calm' };
+  var SCENE_MUSIC = { door: 'calm', party: 'party', candles: 'party', guess: 'party', knock: 'party', bim1: 'calm', bim2: 'calm', bim3: 'calm', bim4: 'calm', swing1: 'calm', swing2: 'calm', swing4: 'calm', swing5: 'calm' };
   var tracks = {}, playing = null, speaking = false, line = 0, fader = null;
   function music(name) {
     playing = name || null;
@@ -536,7 +536,7 @@
   // The story is a chain of scenes. Each one returns the name of the next,
   // and NEXT says where the "next scene" button jumps to.
   var count = L(['One', 'Two', 'Three', 'Four', 'Five'], ['Eins', 'Zwei', 'Drei', 'Vier', 'Fünf']);
-  var NEXT = { door: 'party', party: 'candles', candles: 'choice', choice: 'blow', blow: 'wait', wait: 'guess', guess: 'knock', knock: 'turn', bim1: 'bim2', bim2: 'bim3', bim3: 'bim4', swing1: 'swing2', swing2: 'swing3', swing3: 'swing4', swing4: 'swing5' };
+  var NEXT = { door: 'party', party: 'candles', candles: 'choice', choice: 'blow', blow: 'wait', wait: 'guess', guess: 'knock', bim1: 'bim2', bim2: 'bim3', bim3: 'bim4', swing1: 'swing2', swing2: 'swing3', swing3: 'swing4', swing4: 'swing5' };
   var SCENES = {
     // "Chamy and the Swing" (third story, in progress: see story-swing.js)
     swing1: async function (id) {
@@ -983,54 +983,10 @@
       s7.knock(); await say(ALL, count[2] + '!', count[2] + '!', id);
       s7.jump(); await sleep(1400, id);
       await say('Mila', 'A frog! On your hat!', 'Ein Frosch! Auf deinem Hut!', id);
-      await sleep(900, id);
-      return 'turn';
-    },
-    turn: async function (id) {
-      // 6. my turn (animated, see story-scene8.js)
-      var s8 = window.ChamyScene8(svg, SFX);
-      s8.play();
-      await sleep(2000, id);
-      s8.enjoy();
-      await say(N, 'Mila is playing with her frog.', 'Mila spielt mit ihrem Frosch.', id);
-      await sleep(1500, id);
-      s8.want();
-      await say('Chamy', 'I want a turn too.', 'Ich möchte auch mal.', id);
-      await say(N, 'That’s okay. What could Chamy say?', 'Das ist okay. Was kann Chamy sagen?', id);
-      await tap('💬 ' + L('May I have a turn?', 'Darf ich auch mal?'), id, { at: [112, 32], icon: '💬', hand: true });
-      s8.ask();
-      await say('Chamy', 'Mila, may I have a turn?', 'Mila, darf ich auch mal?', id);
-      s8.agree();
-      await say('Mila', 'Yes! Three hops, then it’s your turn.', 'Ja! Drei Hüpfer, dann bist du dran.', id);
-      await say(N, 'Count with Chamy.', 'Zähl mit Chamy.', id);
-      await sleep(900, id);
-      s8.hop(1);
-      await say('Chamy', count[0] + '!', count[0] + '!', id);
-      s8.resist();
-      await say(N, 'Chamy would like to grab the frog. But Chamy waits.', 'Chamy möchte den Frosch am liebsten nehmen. Aber Chamy wartet.', id);
-      await sleep(900, id);
-      s8.hop(2);
-      await say('Chamy', count[1] + '!', count[1] + '!', id);
-      s8.stall();
-      await say('Mila', 'Oh, it stopped. I have to wind it up again.', 'Oh, er bleibt stehen. Ich muss ihn noch einmal aufziehen.', id);
-      s8.windUp();
-      await say(N, 'Waiting is hard. Breathe out slowly with Chamy.', 'Warten ist schwer. Puste mit Chamy ganz langsam aus.', id);
-      s8.breathe();
-      await sleep(5000, id);
-      s8.hop(3);
-      await say('Chamy', count[2] + '!', count[2] + '!', id);
-      await say('Mila', 'Your turn, Chamy!', 'Du bist dran, Chamy!', id);
-      // waiting paid off: now the child may touch the frog
-      await tap('🐸', id, { el: svg.querySelector('.s8-frog') });
-      s8.bounce();
-      await sleep(1100, id);
-      music(null); // a feeling: quiet
-      s8.happy();
       await sleep(700, id);
+      s7.toMila(); await sleep(900, id);
+      await sleep(900, id);
       hearts();
-      await say(N, 'Chamy is happy! Chamy asked, and waited.', 'Chamy ist fröhlich! Chamy hat gefragt und gewartet.', id);
-      s8.party();
-      music('party');
       await say('Chamy', 'Happy birthday, Mila!', 'Alles Gute zum Geburtstag, Mila!', id);
 
       // end: a question for a conversation away from the screen
