@@ -991,7 +991,7 @@
 
       // end: a question for a conversation away from the screen
       music(null);
-      await say(N, 'And you? When did you wait for your turn today?', 'Und du? Wann hast du heute gewartet, bis du dran warst?', id);
+      await say(N, 'And you? What do you do when someone else blows out their candles?', 'Und du? Was machst du, wenn ein anderes Kind seine Kerzen auspustet?', id);
       var end = await choose([L('Close', 'Schließen'), L('Play again', 'Noch einmal')], id);
       if (end === 0) close(); else start();
     }

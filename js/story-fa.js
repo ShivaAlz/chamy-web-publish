@@ -115,7 +115,7 @@ window.CHAMY_FA = {
  "Your turn, Chamy!": "نوبتِ توئه، چَمی!",
  "Chamy is happy! Chamy asked, and waited.": "چَمی خوشحاله! چَمی پرسید و صبر کرد.",
  "Happy birthday, Mila!": "تولدت مبارک، میلا!",
- "And you? When did you wait for your turn today?": "تو چی؟ امروز کِی صبر کردی تا نوبتت شه؟",
+ "And you? What do you do when someone else blows out their candles?": "تو چی؟ وقتی یه بچهٔ دیگه شمعِ تولدش رو فوت می‌کنه، تو چی کار می‌کنی؟",
  "Mila": "میلا",
  "Dad": "بابا",
  "Mila’s birthday": "تولدِ میلا",
