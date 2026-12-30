@@ -65,6 +65,7 @@
     sparkle: function () { tone([880, 1175], 0.08); },
     door: function () { tone([660, 523], 0.3); },
     wind: function () { tone([120, 120, 120], 0.3, 'square'); },
+    haa: function () {}, // Chamy's warm breath on the window
     ribbit: function () { tone([150, 130, 170], 0.09, 'sawtooth'); },
     whoosh: function () { tone([500, 380, 260, 180], 0.05, 'triangle'); },
     hop: function () { tone([300, 600], 0.09); },
@@ -811,9 +812,8 @@
     // the answer to Chamy's secret, see story-bim4.js
     bim4: async function (id) {
       var w = window.ChamyBim4(svg, SFX);
-      var breath = w.breathe();
       await say(N, 'Chamy is so excited and breathes on the window.', 'Chamy ist so aufgeregt und haucht an das Fenster.', id);
-      await breath; alive(id);
+      await w.breathe(); alive(id);
       await say('Chamy', 'Oh! Now I can’t see it!', 'Oh! Jetzt sehe ich nichts mehr!', id);
       await say(N, 'Wipe the window with your finger.', 'Wisch das Fenster mit dem Finger frei.', id);
       var away = hint(140, 120, 120, 0);
@@ -1174,10 +1174,8 @@
     b1.lady('glad');
     music('calm'); // Chamy stays green: waiting calmly is not a new colour
     await say(BERGER, 'Thank you for making room!', 'Danke, dass ihr Platz macht!', id);
-    b1.closeUp(true);
-    await say(N, 'How does Mrs Berger feel?', 'Wie fühlt sich Frau Berger?', id);
-    await sleep(1400, id);
-    await say(N, 'Mrs Berger is happy. She had room to get off.', 'Sie ist froh. Sie hatte Platz zum Aussteigen.', id);
+    b1.closeUp(true); // her glad face speaks for itself
+    await sleep(1600, id);
     b1.closeUp(false); await sleep(900, id);
     await say(N, 'When people get off first, everyone fits and no one gets pushed.', 'Wenn zuerst alle aussteigen, haben alle Platz und niemand wird geschubst.', id);
   }

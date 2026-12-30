@@ -54,7 +54,7 @@
       '<mask id="b4-wipe" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="260"><rect width="400" height="260" fill="#fff"/><g class="b4-strokes" fill="#000"></g></mask>' +
       '<g clip-path="url(#b4-glass)">' + outside() +
       // the fog on the glass: what the finger touches is cut out of it
-      '<g class="b4-fog" opacity="0" mask="url(#b4-wipe)">' + rect('fill="#eef3f6"') +
+      '<g class="b4-fog" opacity="0" style="transform-origin:110px 150px" mask="url(#b4-wipe)">' + rect('fill="#eef3f6"') +
       '<g fill="#fff"><circle cx="110" cy="80" r="46" opacity=".8"/><circle cx="220" cy="130" r="62" opacity=".7"/><circle cx="300" cy="70" r="40" opacity=".8"/></g>' +
       '<g fill="#cfdde6"><circle cx="86" cy="52" r="3"/><circle cx="188" cy="66" r="2.5"/><circle cx="262" cy="96" r="3.5"/><circle cx="322" cy="150" r="3"/><circle cx="160" cy="160" r="2.5"/></g></g></g>' +
       rect('fill="none" stroke="#b08e74" stroke-width="11"') + rect('fill="none" stroke="#E8604C" stroke-width="6"') +
@@ -65,9 +65,12 @@
       '<path d="M46 232V254M128 232V254" stroke="#b08e74" stroke-width="7" stroke-linecap="round"/>' +
       '<rect x="24" y="212" width="126" height="24" rx="12" fill="#4a6fa5" ' + O + '/>' +
       '<g class="b4-move"><g transform="translate(32 94) scale(.36)"><g class="b4-react" style="transform-origin:160px 340px">' +
-      '<g class="b4-green">' + window.ChamySvg.draw('green') + window.ChamyLips + '</g>' +
+      '<g class="b4-green">' + window.ChamySvg.draw('green') + window.ChamyLips +
+      // the open mouth for the warm breath, in place of the smile
+      '<g class="b4-haa" style="display:none;transform-origin:170px 190px"><ellipse cx="170" cy="192" rx="24" ry="27" fill="#6b2320" stroke="#3f5f12" stroke-width="6"/>' +
+      '<ellipse cx="170" cy="207" rx="13" ry="7" fill="#e0707a"/></g></g>' +
       '<g class="b4-happy" style="display:none">' + window.ChamySvg.draw('happy') + lips('happy') + '</g></g></g></g>' +
-      [0, 1, 2].map(function () { return '<circle class="b4-air" cx="126" cy="162" r="11" fill="#fff" stroke="#9fc3d8" stroke-width="2" opacity="0"/>'; }).join('') +
+      [0, 1, 2].map(function () { return '<circle class="b4-air" cx="93" cy="163" r="11" fill="#fff" stroke="#9fc3d8" stroke-width="2" opacity="0" style="transform-box:fill-box;transform-origin:center"/>'; }).join('') +
       '</g>';
   }
 
@@ -123,18 +126,24 @@
     }
 
     return {
-      // Chamy leans in, breathes, and the whole glass turns white
+      // Chamy leans in, opens wide and says "haa": warm air reaches the glass and the fog spreads from there
       breathe: async function () {
-        anim(react, [{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(8deg) scale(1.08,1.05)', offset: .4 }, { transform: 'rotate(0deg) scale(1)' }], { duration: 1800 });
-        await wait(500);
-        sfx.wind();
+        var mouth = $('.b4-haa'), smile = $('.b4-green .cs-mouth');
+        anim(react, [{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(7deg) scale(1.07,1.04)', offset: .2 }, { transform: 'rotate(7deg) scale(1.07,1.04)', offset: .8 }, { transform: 'rotate(0deg) scale(1)' }], { duration: 2400 });
+        await wait(350);
+        smile.style.display = 'none'; mouth.style.display = '';
+        anim(mouth, [{ transform: 'scale(.3,.2)' }, { transform: 'scale(1.15,1.2)', offset: .2 }, { transform: 'scale(1,1)', offset: .8 }, { transform: 'scale(.6,.3)' }], { duration: 1700 });
+        sfx.haa();
         svg.querySelectorAll('.b4-air').forEach(function (puff, i) {
-          anim(puff, [{ transform: 'translate(0px,0px) scale(.4)', opacity: 0 }, { opacity: .95, offset: .25 }, { transform: 'translate(' + (50 + i * 34) + 'px,' + (-40 - i * 14) + 'px) scale(3)', opacity: 0 }],
-            { duration: 1100, delay: i * 180, easing: 'ease-out' });
+          anim(puff, [{ transform: 'translate(0px,0px) scale(.3)', opacity: 0 }, { opacity: .95, offset: .3 }, { transform: 'translate(' + (54 + i * 16) + 'px,' + (-18 - i * 12) + 'px) scale(' + (2.4 + i * .5) + ')', opacity: 0 }],
+            { duration: 900, delay: i * 260, easing: 'ease-out' });
         });
+        await wait(500); // the air arrives
         fog.setAttribute('opacity', 1);
-        anim(fog, [{ opacity: 0 }, { opacity: 1 }], { duration: 1300 });
-        await wait(1500);
+        anim(fog, [{ transform: 'scale(.05)', opacity: .3 }, { transform: 'scale(.45)', opacity: .9, offset: .45 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1500, easing: 'ease-out' });
+        await wait(1200);
+        mouth.style.display = 'none'; smile.style.display = '';
+        await wait(400);
       },
       // the child wipes: onTouch at the first touch, done when enough is clear
       onWipe: function (onTouch, done) {

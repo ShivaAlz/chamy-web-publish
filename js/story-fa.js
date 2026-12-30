@@ -150,7 +150,6 @@ window.CHAMY_FA = {
  "Breathe in…": "نفس بکش…",
  "…and out.": "…و بده بیرون.",
  "Thank you for making room!": "مرسی که راه دادین!",
- "Mrs Berger is happy. She had room to get off.": "خانم برگر خوشحاله. جا داشت که پیاده شه.",
  "When people get off first, everyone fits and no one gets pushed.": "وقتی اول همه پیاده شن، همه جا می‌شن و کسی هُل نمی‌خوره.",
  "Now Chamy and Leo get on.": "حالا چَمی و لئو سوار می‌شن.",
  "A young woman is sleeping in the window seat. We let her sleep.": "یه خانمِ جوون روی صندلیِ کنارِ پنجره خوابیده. بذاریم بخوابه.",
