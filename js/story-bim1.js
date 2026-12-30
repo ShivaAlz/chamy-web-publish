@@ -429,6 +429,7 @@
 
     return {
       apples: apples,
+      face: $('.b1-face'), // Mrs Berger's, to touch
       // 'smile' | 'surprised' | 'worried' | 'glad'
       lady: function (mood) {
         leoLooks(1);

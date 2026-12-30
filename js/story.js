@@ -1094,8 +1094,7 @@
     await say('Chamy', 'Waiting is hard. But I can do it. After you, it’s my turn.', 'Warten ist schwer. Aber ich schaffe das. Nach dir bin ich dran.', id);
     w.joy();
     await w.camera('emil'); alive(id);
-    await say(N, 'Emil is happy. Why is Emil happy?', 'Emil ist fröhlich. Warum ist Emil fröhlich?', id);
-    await sleep(1600, id);
+    await sleep(500, id);
     // the thanks, so the child hears why Chamy becomes happy
     await say('Emil', 'Thank you for waiting!', 'Danke, dass du gewartet hast!', id);
     await w.camera('chamy'); alive(id);
@@ -1117,8 +1116,9 @@
     await say(BERGER, 'Oh! My apples!', 'Oh! Meine Äpfel!', id);
     b1.lady('worried');
     await say(N, 'How does Mrs Berger feel?', 'Wie fühlt sich Frau Berger?', id);
-    await sleep(1400, id);
-    await say(N, 'Mrs Berger is sad. She wanted to get off, and there was no room.', 'Frau Berger ist traurig. Sie wollte aussteigen, aber es war kein Platz.', id);
+    tell('Tap Mrs Berger.', 'Tipp auf Frau Berger.', id);
+    await tap('💬 ' + L('Tap Mrs Berger', 'Auf Frau Berger tippen'), id, { el: b1.face, wait: 4000 });
+    await say(BERGER, 'I wanted to get off, and there was no room.', 'Ich wollte aussteigen, aber es war kein Platz.', id);
     b1.closeUp(false); await sleep(900, id);
     b1.colour('shy');
     b1.closeUp(true, b1.chamy);
@@ -1186,9 +1186,8 @@
     await say('Mila', 'Ohhh! My candles!', 'Ohhh! Meine Kerzen!', id);
     s4.closeUp();
     await say(N, 'How does Mila feel?', 'Wie fühlt sich Mila?', id);
-    await sleep(1200, id);
-    await say(N, 'Mila is sad. Why, do you think?', 'Mila ist traurig. Was glaubst du, warum?', id);
-    await tap('💬 ' + L('I said why · go on', 'Gesagt · weiter'), id, { at: [200, 228], icon: '💬', hand: true });
+    tell('Tap Mila.', 'Tipp auf Mila.', id);
+    await tap('💬 ' + L('Tap Mila', 'Auf Mila tippen'), id, { el: s4.face, wait: 4000 });
     s4.wideShot(); await sleep(1100, id);
     s4.wishLost();
     await say('Mila', 'It’s my birthday. I wanted to blow and make my wish.', 'Ich habe Geburtstag. Ich wollte pusten und mir etwas wünschen.', id);
@@ -1217,9 +1216,7 @@
     await say('Chamy', 'Hooray!', 'Hurra!', id);
     await say('Mila', 'I made my wish!', 'Ich habe mir etwas gewünscht!', id);
     s5.closeUp();
-    await say(N, 'How does Mila feel?', 'Wie fühlt sich Mila?', id);
-    await sleep(1200, id);
-    await say(N, 'Mila is happy.', 'Mila ist fröhlich.', id);
+    await sleep(1400, id); // her happy face speaks for itself
     s5.wideShot(); await sleep(1100, id);
     s5.yellow();
     await sleep(900, id); // let the colour change land

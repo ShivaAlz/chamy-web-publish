@@ -224,6 +224,7 @@
         react.style.transform = '';
         await wait(500);
       },
+      face: cam.querySelector('.m-head'), // Mila's, to touch
       // Mila's face falls
       milaSad: function () { mila.face('sad'); mila.raise(-16, 16, 700); mila.lean(9); },
       // close-up, held still so the child can read the feeling
