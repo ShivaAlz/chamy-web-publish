@@ -53,6 +53,11 @@
       '<clipPath id="b4-glass">' + rect('') + '</clipPath>' +
       '<mask id="b4-wipe" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="260"><rect width="400" height="260" fill="#fff"/><g class="b4-strokes" fill="#000"></g></mask>' +
       '<g clip-path="url(#b4-glass)">' + outside() +
+      // a dusty pane: something big and round can be guessed, but not seen; wiping takes it off with the fog
+      '<g class="b4-dirt" mask="url(#b4-wipe)">' + rect('fill="#cfc4ad" opacity=".9"') +
+      '<g fill="#b3a07e" opacity=".55"><ellipse cx="128" cy="58" rx="42" ry="20"/><ellipse cx="318" cy="168" rx="50" ry="26"/><ellipse cx="250" cy="92" rx="26" ry="16"/><ellipse cx="170" cy="150" rx="30" ry="18"/><ellipse cx="236" cy="104" rx="52" ry="40"/><ellipse cx="270" cy="150" rx="44" ry="24"/></g>' +
+      '<g fill="none" stroke="#f4efe2" stroke-width="7" stroke-linecap="round" opacity=".55"><path d="M196 46q18 22 8 52M338 44q-14 16-12 40M92 120q26-6 44 8M236 172q22-12 46-6"/></g>' +
+      '<g fill="#a8957a" opacity=".5"><circle cx="96" cy="92" r="3"/><circle cx="214" cy="62" r="2.5"/><circle cx="296" cy="118" r="3.5"/><circle cx="182" cy="112" r="2"/><circle cx="342" cy="132" r="2.5"/></g></g>' +
       // the fog on the glass: what the finger touches is cut out of it
       '<g class="b4-fog" opacity="0" style="transform-origin:110px 150px" mask="url(#b4-wipe)">' + rect('fill="#eef3f6"') +
       '<g fill="#fff"><circle cx="110" cy="80" r="46" opacity=".8"/><circle cx="220" cy="130" r="62" opacity=".7"/><circle cx="300" cy="70" r="40" opacity=".8"/></g>' +
@@ -177,6 +182,9 @@
         sfx.sparkle();
         anim(fog, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 });
         fog.setAttribute('opacity', 0);
+        var dirt = $('.b4-dirt');
+        anim(dirt, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 });
+        dirt.setAttribute('opacity', 0);
       },
       // sparkling star eyes: they sit on the pupils, so they look and blink with them
       stars: function (on) {
