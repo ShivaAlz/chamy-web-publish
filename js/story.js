@@ -1011,7 +1011,8 @@
     while (at) {
       current = at;
       music(SCENE_MUSIC[at]);
-      skipBtn.hidden = !NEXT[at];
+      // a child would skip past the part that matters: only for testing, with ?test in the address
+      skipBtn.hidden = !NEXT[at] || !/[?&]test\b/.test(location.search);
       // a new picture fades in; the choice is asked over the picture that is already there
       svg.getAnimations().forEach(function (a) { a.cancel(); });
       svg.classList.remove('st-still');
@@ -1164,7 +1165,11 @@
     await say('Chamy', 'Oops. I didn’t think of your wish. I’m sorry, Mila.', 'Ups. Ich habe nicht an deinen Wunsch gedacht. Es tut mir leid, Mila.', id);
     await say(DAD, 'Let’s light them again.', 'Wir zünden sie noch einmal an.', id);
     s4.relight();
-    await sleep(1800, id);
+    await sleep(900, id);
+    // the answer to "How does Mila feel?" once it has changed
+    s4.milaHappy();
+    await say(N, 'Mila is happy.', 'Mila ist fröhlich.', id);
+    await sleep(500, id);
     s4.calmAgain();
     await sleep(1000, id); // let the colour change land
     await say(N, 'Chamy is calm again.', 'Chamy ist wieder ruhig.', id);

@@ -263,6 +263,8 @@
         later(3600, run, shyEyes);
       },
       // Dad lights the candles again
+      // the candles burn again, so the child sees and hears that she is happy
+      milaHappy: function () { mila.face('happy'); },
       relight: function () {
         sfx.light();
         mila.face('calm'); mila.raise(0, 0); mila.lean(0);
