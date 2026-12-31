@@ -93,6 +93,7 @@ window.CHAMY_FA = {
  "Happy birthday to you, happy birthday to you, happy birthday, dear Mila, happy birthday to you!": "تولدت مبارک، تولدت مبارک، تولدت مبارک میلا جون، تولدت مبارک!",
  "Hooray!": "هورا!",
  "I made my wish!": "آرزوم رو کردم!",
+ "Mila is happy.": "میلا خوشحاله.",
  "Chamy is happy, too!": "چَمی هم خوشحاله!",
  "Chamy waited, and Mila had time for her wish.": "چَمی صبر کرد و میلا وقت داشت آرزو کنه.",
  "What is inside? A ball, a fish or a frog?": "توش چیه؟ توپ، ماهی، یا قورباغه؟",

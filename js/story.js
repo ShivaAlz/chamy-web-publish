@@ -393,6 +393,7 @@
     return g;
   }
   function badge(spot, label) {
+    if (spot.candle !== undefined) return window.ChamyCandleCard(svg, spot.candle, spot.at[0]);
     if (spot.next || spot.blow) {
       var card = spot.next ? nextCard(spot.at[0], spot.at[1], true) : window.ChamyCandleCard(svg, 0, spot.at[0]);
       make('title', {}, card).textContent = label;
@@ -419,7 +420,7 @@
   }
   // While the narrator names the choices, each picture appears at the second its words are
   // heard. It cannot be touched yet; choose() then puts the real one in the same place.
-  // Returns a function that takes the pictures away again.
+  // Returns a function that takes the pictures away again, or hands them over with keep.
   function preview(spots, seconds, id) {
     var shown = [], on = true, playing = false;
     function begin() { playing = true; }
@@ -435,9 +436,10 @@
       });
       requestAnimationFrame(watch);
     })();
-    return function () {
+    return function (keep) {
       on = false;
       mouthpiece.removeEventListener('playing', begin);
+      if (keep) return shown;
       shown.forEach(function (g) { g.remove(); });
     };
   }
@@ -914,9 +916,17 @@
           await sleep(2800, id);
         }
         st.s3.ask();
-        // the two pictures are there while the question is asked
-        var cards = [0, 1].map(function (i) { return window.ChamyCandleCard(svg, i, 130 + i * 140); });
-        await say(N, 'What should Chamy do? Blow out the candles, or sing and wait?', 'Was soll Chamy tun? Die Kerzen ausblasen oder mitsingen und warten?', id);
+        // each picture appears as its words are spoken (seconds in the recorded line)
+        var named = preview([{ at: [130, 56], candle: 0 }, { at: [270, 56], candle: 1 }], FA ? [1.82, 3.58] : DE ? [1.7, 3.24] : [1.94, 3.4], id), seen = [];
+        try {
+          await say(N, 'What should Chamy do? Blow out the candles, or sing and wait?', 'Was soll Chamy tun? Die Kerzen ausblasen oder mitsingen und warten?', id);
+        } finally { seen = named(true); }
+        // without a recording nothing was timed: they appear now
+        var cards = [0, 1].map(function (i) {
+          var card = seen[i] || window.ChamyCandleCard(svg, i, 130 + i * 140);
+          card.style.pointerEvents = '';
+          return card;
+        });
       } else {
         await say(N, 'The candles are burning again. What can Chamy do now?', 'Die Kerzen brennen wieder. Was kann Chamy jetzt tun?', id);
         var only = window.ChamyCandleCard(svg, 1, 200), away = hint(228, 108, 0, -10);
@@ -1172,7 +1182,7 @@
     await say('Chamy', 'Hooray!', 'Hurra!', id);
     await say('Mila', 'I made my wish!', 'Ich habe mir etwas gewünscht!', id);
     s5.closeUp();
-    await sleep(1400, id); // her happy face speaks for itself
+    await say(N, 'Mila is happy.', 'Mila ist fröhlich.', id);
     s5.wideShot(); await sleep(1100, id);
     s5.yellow();
     await sleep(900, id); // let the colour change land
