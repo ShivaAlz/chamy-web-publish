@@ -1331,7 +1331,7 @@
     mouthpiece.src = BASE + 'assets/story/sfx/light.mp3';
     prime(mouthpiece);
     Object.keys(SFX).forEach(function (name) {
-      if (name === 'bim' || name === 'beep') return; // tones, not a recording
+      if (name === 'bim' || name === 'beep' || name === 'push') return; // no recording of their own
       if (!clips[name]) clips[name] = new Audio(BASE + 'assets/story/sfx/' + name + '.mp3');
       prime(clips[name]);
     });
@@ -1580,7 +1580,12 @@
   muteBtn.addEventListener('click', function () {
     muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊';
     muteBtn.setAttribute('aria-pressed', String(muted));
-    if (muted) hush(); else if (!player.hidden) music(playing);
+    // a line that is being spoken goes on silently: the story waits for it to end, so pausing it would stop the story
+    mouthpiece.muted = muted;
+    if (muted) {
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      Object.keys(clips).forEach(function (name) { clips[name].pause(); });
+    } else if (!player.hidden) music(playing);
     if (muted && !fader) fader = setInterval(fade, 60);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !player.hidden) close(); });

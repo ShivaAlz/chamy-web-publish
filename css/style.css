@@ -190,6 +190,9 @@ a{color:inherit}
 
 /* ---------- Geschichten ---------- */
 .stories{padding:80px clamp(20px,6vw,90px) 20px}
+/* on phones the sticky menu is taller than the gap above the heading */
+@media (max-width:700px){#stories{scroll-margin-top:66px}}
+@media (max-width:350px){#stories{scroll-margin-top:100px}}
 .section-lead{text-align:center;color:var(--ink-soft);margin-bottom:0}
 .story-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px}
 .story{overflow:hidden;display:flex;flex-direction:column;position:relative}
