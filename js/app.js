@@ -127,15 +127,6 @@
   }
 
 
-  // Demo-Video: YouTube (nocookie) wird erst nach Klick geladen
-  var player = document.getElementById('demoPlayer');
-  document.getElementById('demoPlay').addEventListener('click', function () {
-    var id = player.dataset.youtube;
-    if (!id) return;
-    player.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) +
-      '?autoplay=1&rel=0" title="Chamy concept demo" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
-  });
-
   // Scroll-Schnur: wird beim Scrollen länger, die Perle ist in der Gefühlsfarbe
   var cord = document.getElementById('cord');
   var ticking = false;
